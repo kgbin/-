@@ -2,8 +2,8 @@
 # 깃허브 저장소(kgbin/store-dashboard)에 정적 파일을 올리고 GitHub Pages를 켠 뒤 URL이 열릴 때까지 확인한다.
 # 사용: bash deploy.sh            (푸시 + Pages 활성화 + 검증)
 set -u
-REPO=kgbin/store-dashboard
-URL="https://kgbin.github.io/store-dashboard/"
+REPO=kgbin/-
+URL="https://kgbin.github.io/-/"
 cd "$(dirname "$0")"
 
 echo "== 1) 저장소 확인"
