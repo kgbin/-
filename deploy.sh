@@ -7,8 +7,8 @@ URL="https://kgbin.github.io/-/"
 cd "$(dirname "$0")"
 
 echo "== 1) 배포 전 점검"
-if ! grep -q "const DEFAULT_DATA" index.html; then
-  echo "FAIL: index.html 에 DEFAULT_DATA 가 없습니다 (다른 파일을 배포하려 합니까?)"
+if ! grep -q "const SAMPLE" index.html; then
+  echo "FAIL: index.html 에 샘플 데이터(const SAMPLE)가 없습니다 (다른 파일을 배포하려 합니까?)"
   exit 2
 fi
 if ! grep -q "스튜디오 플로우" index.html; then
@@ -36,9 +36,9 @@ echo "== 5) URL 내용 확인 (최대 240초, 캐시 회피)"
 for i in $(seq 1 48); do
   body=$(curl -s -L --max-time 20 "$URL?cb=$(date +%s)$i")
   code=$(printf '%s' "$body" | wc -c)
-  if printf '%s' "$body" | grep -q "스튜디오 플로우 · 매장 운영 대시보드"; then
+  if printf '%s' "$body" 2>/dev/null | grep -q "스튜디오 플로우 · 매장 운영 대시보드"; then
     echo "  [$i] OK (${code}B) — 샘플 매장 화면(스튜디오 플로우) 반영됨"
-    printf '%s' "$body" | grep -o "12,840,000" | head -1
+    printf '%s' "$body" 2>/dev/null | grep -om1 "12,840,000"
     exit 0
   fi
   echo "  [$i] 아직 이전 화면 (${code}B)"
