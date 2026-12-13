@@ -699,6 +699,17 @@ a{color:var(--blue);text-decoration:none}
     </div>
 
     <div class="field">
+      <label for="sheetStore">매장 이름 (선택)</label>
+      <input id="sheetStore" type="text" placeholder="예: 바이칼휘트니스" autocomplete="off">
+      <p class="hint">넣으면 화면 위쪽 매장 이름이 이 값으로 바뀝니다.</p>
+    </div>
+
+    <div class="field">
+      <label for="sheetBranch">지점 · 업종 (선택)</label>
+      <input id="sheetBranch" type="text" placeholder="예: 서현점 · 헬스" autocomplete="off">
+    </div>
+
+    <div class="field">
       <label for="sheetTarget">이번 달 목표 매출 (선택)</label>
       <input id="sheetTarget" type="text" inputmode="numeric" placeholder="예: 32000000" autocomplete="off">
       <p class="hint">넣으면 목표 달성률과 페이스가 계산됩니다. 담당자 탭의 목표 합계가 있으면 그 값을 먼저 사용합니다.</p>
@@ -1672,21 +1683,29 @@ function fetchJsonp(info, tabName) {
   });
 }
 
+/* 같은 내용인지 비교하기 위한 응답 지문 */
+function respKey(v) {
+  const t = Array.isArray(v) ? JSON.stringify(v) : String(v || '');
+  return t.length + ':' + t.slice(0, 4000);
+}
+
 async function fetchTabRows(info, tabName) {
   // 퍼블리시(pub) 링크는 gid만 지원
   if (info.kind === 'pub') {
     const r = await fetch(gvizUrl(info, null), { cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    return parseCsv(await r.text());
+    const t = await r.text();
+    return { rows: parseCsv(t), key: respKey(t) };
   }
   try {
     const r = await fetch(gvizUrl(info, tabName), { cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const t = await r.text();
     if (/^\s*<(!doctype|html)/i.test(t)) throw new Error('로그인이 필요합니다');
-    return parseCsv(t);
+    return { rows: parseCsv(t), key: respKey(t) };
   } catch (e) {
-    return await fetchJsonp(info, tabName);
+    const rows = await fetchJsonp(info, tabName);
+    return { rows, key: respKey(rows) };
   }
 }
 
@@ -1714,25 +1733,45 @@ async function connectSheet(url, opts) {
     return applyLink(out, log, { url, info, kind: 'csv', target: opts && opts.target });
   }
 
+  const adopted = [];
   for (const type of types) {
-    let got = null, reason = '';
+    let got = null, reason = '', key = '';
     for (const name of TAB_ALIASES[type]) {
       try {
-        const rows = await fetchTabRows(info, name);
-        const mapped = mapRows(rows, type);
-        if (mapped.ok && mapped.count > 0) { got = mapped; break; }
+        const res = await fetchTabRows(info, name);
+        const mapped = mapRows(res.rows, type);
+        if (mapped.ok && mapped.count > 0) { got = mapped; key = res.key; break; }
         reason = mapped.reason || '형식이 맞지 않음';
       } catch (e) {
         reason = e.message || '읽기 실패';
       }
     }
-    if (got) { out[type] = got.rows; log.push({ type, ok: true, count: got.count }); }
+    if (got) { out[type] = got.rows; adopted.push({ type, key, count: got.count }); }
     else log.push({ type, ok: false, reason: reason || '탭 없음' });
   }
-  if (!out.daily && !out.bookings && !out.staff && !out.reviews) {
-    throw new Error('어느 탭에서도 데이터를 찾지 못했습니다. 시트 공유 설정과 탭 이름(일별매출·예약·담당자·리뷰)을 확인해 주세요.');
+
+  // 구글은 없는 탭 이름을 받으면 조용히 '첫 시트'를 돌려준다.
+  // 서로 다른 탭 이름이 완전히 같은 응답을 주면 그 탭은 없는 것으로 보고 버린다.
+  const byKey = {};
+  adopted.forEach(a => { (byKey[a.key] = byKey[a.key] || []).push(a); });
+  const bogus = [];
+  Object.keys(byKey).forEach(k => {
+    if (byKey[k].length > 1) byKey[k].forEach(a => bogus.push(a));
+  });
+  if (bogus.length) {
+    bogus.forEach(a => {
+      delete out[a.type];
+      const e = log.find(l => l.type === a.type);
+      if (e) { e.ok = false; e.reason = '탭 이름 불일치 — 시트에 이 탭이 없어 구글이 첫 시트를 대신 반환했습니다'; }
+      else log.push({ type: a.type, ok: false, reason: '탭 이름 불일치 — 시트에 이 탭이 없어 구글이 첫 시트를 대신 반환했습니다' });
+    });
   }
-  return applyLink(out, log, { url, info, kind: 'sheet', target: opts && opts.target });
+  adopted.forEach(a => { if (out[a.type]) log.push({ type: a.type, ok: true, count: a.count }); });
+  log.sort((a, b) => types.indexOf(a.type) - types.indexOf(b.type));
+  if (!out.daily && !out.bookings && !out.staff && !out.reviews) {
+    throw new Error('어느 탭에서도 데이터를 찾지 못했습니다. 시트에 일별매출·예약·담당자·리뷰 탭이 있는지, 공유 설정이 뷰어인지 확인해 주세요. (탭 이름이 다르면 CSV 붙여넣기로 연결할 수 있습니다)');
+  }
+  return applyLink(out, log, { url, info, kind: 'sheet', target: opts && opts.target, store: opts && opts.store, branch: opts && opts.branch });
 }
 
 const SECTION_KO = { daily: '일별매출', bookings: '예약', staff: '담당자', reviews: '리뷰' };
@@ -1742,6 +1781,9 @@ function applyLink(out, log, cfg) {
   data.source = 'sheet';
   const m = data.meta;
   const used = [];
+  // 매장 이름·지점을 직접 넣었으면 화면 상단도 그 값으로 바꾼다
+  if (cfg && cfg.store && String(cfg.store).trim()) m.store = String(cfg.store).trim();
+  if (cfg && cfg.branch && String(cfg.branch).trim()) { m.branch = String(cfg.branch).trim(); m.category = ''; }
   if (out.daily) { data.daily = out.daily; used.push('daily'); }
   if (out.bookings) { data.bookings = out.bookings; used.push('bookings'); }
   if (out.staff) { data.staff = out.staff; used.push('staff'); }
@@ -1797,7 +1839,8 @@ function applyLink(out, log, cfg) {
   data.alerts = alerts;
 
   state.data = data;
-  state.config = { url: cfg.url, kind: cfg.kind, id: cfg.info.id, gid: cfg.info.gid || null, target: num(cfg.target) || 0 };
+  state.config = { url: cfg.url, kind: cfg.kind, id: cfg.info.id, gid: cfg.info.gid || null, target: num(cfg.target) || 0,
+                   store: (cfg.store || '').trim(), branch: (cfg.branch || '').trim() };
   state.linkedAt = timeNow();
   state.sections = log;
   state.sheetNote = used.length + '개 구간(' + used.map(k => SECTION_KO[k]).join('·') + ')을 읽었습니다.';
@@ -1810,6 +1853,7 @@ function disconnect() {
   state.data = JSON.parse(JSON.stringify(SAMPLE));
   state.config = null; state.linkedAt = null; state.sections = null;
   try { localStorage.removeItem(STORAGE_KEY); } catch (e) { }
+  ['#sheetStore', '#sheetBranch'].forEach(s => { const el = $(s); if (el) el.value = ''; });
   renderAll();
   toast('샘플 데이터로 되돌렸습니다.');
 }
@@ -1820,8 +1864,11 @@ function disconnect() {
 function openSheetModal() {
   $('#sheetModal').classList.add('on');
   document.body.style.overflow = 'hidden';
-  const saved = state.config && state.config.url ? state.config.url : '';
-  if (saved && !$('#sheetUrl').value) $('#sheetUrl').value = saved;
+  const cfg = state.config || {};
+  if (cfg.url && !$('#sheetUrl').value) $('#sheetUrl').value = cfg.url;
+  if (cfg.store && !$('#sheetStore').value) $('#sheetStore').value = cfg.store;
+  if (cfg.branch && !$('#sheetBranch').value) $('#sheetBranch').value = cfg.branch;
+  if (cfg.target && !$('#sheetTarget').value) $('#sheetTarget').value = cfg.target;
   setTimeout(() => $('#sheetUrl').focus(), 60);
 }
 function closeSheetModal() {
@@ -1849,7 +1896,7 @@ async function doConnect() {
   btn.disabled = true; btn.textContent = '불러오는 중...';
   showResult('<div class="rt">시트를 읽는 중입니다...</div><div class="rl"><div class="rr"><span>잠시만 기다려 주세요.</span></div></div>');
   try {
-    const res = await connectSheet(url, { target: $('#sheetTarget').value });
+    const res = await connectSheet(url, { target: $('#sheetTarget').value, store: $('#sheetStore').value, branch: $('#sheetBranch').value });
     showResult(
       '<div class="rt" style="color:var(--green)">연결되었습니다</div>' +
       '<div class="rl">' + resultList(res.log) + '</div>' +
@@ -1894,7 +1941,7 @@ function applyPaste() {
   const log = ['daily', 'bookings', 'staff', 'reviews'].map(k => out[k]
     ? { type: k, ok: true, count: out[k].length }
     : { type: k, ok: false, reason: '표시하지 않음' });
-  applyLink(out, log, { url: 'paste:' + type, kind: 'paste', info: { id: 'paste' }, target: $('#sheetTarget').value });
+  applyLink(out, log, { url: 'paste:' + type, kind: 'paste', info: { id: 'paste' }, target: $('#sheetTarget').value, store: $('#sheetStore').value, branch: $('#sheetBranch').value });
   showResult('<div class="rt" style="color:var(--green)">' + esc(SECTION_KO[type]) + ' 표를 적용했습니다</div><div class="rl">' + resultList(log) + '</div>', 'ok');
   toast(SECTION_KO[type] + ' 데이터를 적용했습니다.');
   setTimeout(closeSheetModal, 1200);
@@ -2002,8 +2049,10 @@ function boot() {
   if (saved && saved.url) {
     $('#sheetUrl').value = saved.url;
     if (saved.target) $('#sheetTarget').value = saved.target;
+    if (saved.store) $('#sheetStore').value = saved.store;
+    if (saved.branch) $('#sheetBranch').value = saved.branch;
     if (saved.kind === 'sheet' || saved.kind === 'csv') {
-      connectSheet(saved.url, { target: saved.target }).catch(() => {
+      connectSheet(saved.url, { target: saved.target, store: saved.store, branch: saved.branch }).catch(() => {
         toast('저장된 시트 연결을 읽지 못해 샘플로 표시합니다.');
       });
     }
