@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스튜디오 플로우 · 매장 운영 대시보드</title>
-<meta name="description" content="매출·예약·리뷰를 한 화면에서 확인하는 매장 운영 대시보드. 내 구글시트를 연결하면 우리 매장 데이터로 바로 바뀝니다.">
+<title>바이칼휘트니스 서현점 · 운영 대시보드</title>
+<meta name="description" content="바이칼휘트니스 서현점의 매출·등록·담당자·리뷰를 한 화면에서 확인하는 운영 대시보드. 내 구글시트를 연결하면 센터 데이터로 바로 바뀝니다.">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231261B0'/%3E%3Cpath d='M8 22V13m5 9V9m5 13v-6m5 6V11' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -91,6 +91,8 @@ a{color:var(--blue);text-decoration:none}
 .pill-status.live .dot{background:var(--green)}
 .pill-status.sample{color:var(--amber);border-color:#F0DCBB;background:var(--amber-50)}
 .pill-status.sample .dot{background:var(--amber)}
+.pill-status.base{color:var(--blue);border-color:var(--blue-line);background:var(--blue-50)}
+.pill-status.base .dot{background:var(--blue)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 14px;border-radius:9px;
   font-size:12.5px;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--ink);white-space:nowrap;
   transition:border-color .12s,background .12s}
@@ -399,8 +401,8 @@ a{color:var(--blue);text-decoration:none}
         </svg>
       </div>
       <div>
-        <div class="bname" id="brandName">스튜디오 플로우</div>
-        <div class="bsub" id="brandSub">분당점 · 필라테스 · 요가</div>
+        <div class="bname" id="brandName">바이칼휘트니스</div>
+        <div class="bsub" id="brandSub">서현점 · 헬스·골프</div>
       </div>
     </div>
 
@@ -433,23 +435,23 @@ a{color:var(--blue);text-decoration:none}
     <div class="side-foot">
       <div class="goalcard">
         <div class="t">이번 달 목표 달성</div>
-        <div class="v" id="goalPct">40.1<span>%</span></div>
-        <div class="bar"><i id="goalBar" style="width:40.1%"></i></div>
-        <div class="m" id="goalMeta">12,840,000 / 32,000,000원</div>
+        <div class="v" id="goalPct">22.6<span>%</span></div>
+        <div class="bar"><i id="goalBar" style="width:22.6%"></i></div>
+        <div class="m" id="goalMeta">42,941,740 / 190,000,000원</div>
       </div>
       <div class="sync-card">
         <div class="st">
           <span class="dot" style="width:6px;height:6px;border-radius:50%;background:currentColor;display:block"></span>
-          <span id="sideSyncTitle">샘플 매장 데이터</span>
+          <span id="sideSyncTitle">기본 데이터 · 12/12 기준</span>
         </div>
-        <div class="sd" id="sideSyncDesc">예시 화면입니다. 내 구글시트를 연결하면 우리 매장 숫자로 바뀝니다.</div>
+        <div class="sd" id="sideSyncDesc">센터 시트 집계로 채워져 있습니다. 내 구글시트를 연결하면 연결할 때마다 새로 읽습니다.</div>
         <button type="button" data-open-sheet>구글시트 연결하기</button>
       </div>
       <div class="side-user">
-        <div class="avatar">김하</div>
+        <div class="avatar">빈서</div>
         <div>
-          <div class="uname">김하늘</div>
-          <div class="urole">원장 · 관리자</div>
+          <div class="uname">빈서연</div>
+          <div class="urole">FC · 마케팅 책임</div>
         </div>
       </div>
     </div>
@@ -459,10 +461,10 @@ a{color:var(--blue);text-decoration:none}
   <div class="main">
     <header class="top">
       <div class="top-left">
-        <div class="crumb"><b id="crumbStore">스튜디오 플로우</b> · <span id="crumbView">개요</span></div>
+        <div class="crumb"><b id="crumbStore">바이칼휘트니스</b> · <span id="crumbView">개요</span></div>
       </div>
       <div class="top-right">
-        <div class="pill-status sample" id="syncPill"><span class="dot"></span><span id="syncPillText">샘플 데이터</span></div>
+        <div class="pill-status base" id="syncPill"><span class="dot"></span><span id="syncPillText">기본 데이터 · 12.12</span></div>
         <button class="icon-btn" id="syncBtn" title="시트 다시 읽기" aria-label="시트 다시 읽기">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 5v6h-6"/></svg>
         </button>
@@ -470,7 +472,7 @@ a{color:var(--blue);text-decoration:none}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l2.5-2.5a5 5 0 0 0-7-7L11 5"/><path d="M14 11a5 5 0 0 0-7 0L4.5 13.5a5 5 0 0 0 7 7L13 19"/></svg>
           <span>내 구글시트 연결</span>
         </button>
-        <div class="avatar" title="김하늘 원장">김하</div>
+        <div class="avatar" title="빈서연 FC · 마케팅 책임">빈서</div>
       </div>
     </header>
 
@@ -478,15 +480,15 @@ a{color:var(--blue);text-decoration:none}
 
       <div class="banner" id="banner">
         <svg class="bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
-        <p id="bannerText"><b>샘플 매장 데이터</b>로 만든 예시 화면입니다. 실제 매장 정보는 들어 있지 않습니다. <button type="button" data-open-sheet>내 구글시트 URL을 연결</button>하면 아래 숫자가 우리 매장 데이터로 바뀝니다.</p>
+        <p id="bannerText"><b>바이칼휘트니스 서현점 운영 대시보드</b> · 12월 매출·등록·담당자·리뷰를 한 화면에서 봅니다. <button type="button" data-open-sheet>내 구글시트 연결</button>로 센터 시트를 붙이면 연결할 때마다 새로 읽습니다.</p>
       </div>
 
       <!-- ---------- 개요 ---------- -->
       <section class="view on" id="view-overview">
         <div class="pagehead">
           <div class="ph-l">
-            <h1 class="h1" id="ovTitle">이번 달 운영 현황</h1>
-            <p class="h1sub" id="ovSub">2026년 12월 1일 ~ 12월 13일 · 13일 경과</p>
+            <h1 class="h1" id="ovTitle">바이칼휘트니스 서현점 운영 현황</h1>
+            <p class="h1sub" id="ovSub">2026년 12월 1일 ~ 12월 12일 · 12일 경과</p>
           </div>
           <div class="ph-r">
             <span class="datepill hide-sm">
@@ -503,7 +505,7 @@ a{color:var(--blue);text-decoration:none}
             <div class="chead">
               <div class="cl">
                 <div class="ct">일별 매출 <span class="badge" id="chartDays">13일</span></div>
-                <div class="cm" id="chartSub">일 계획선(1,032,258원)과 비교한 하루 매출입니다.</div>
+                <div class="cm" id="chartSub">일 계획선(6,129,032원)과 비교한 하루 매출입니다.</div>
               </div>
               <div class="legend"><span><i></i>매출</span><span id="ovPlanLegend"><i class="line"></i>일 계획</span></div>
             </div>
@@ -631,7 +633,7 @@ a{color:var(--blue);text-decoration:none}
           <div class="ph-r">
             <span class="datepill">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"/><path d="M8 15l3.5-4 3 2.5L20 7"/></svg>
-              <span id="staffGoalTotal">팀 목표 32,000,000원</span>
+              <span id="staffGoalTotal">팀 목표 190,000,000원</span>
             </span>
           </div>
         </div>
@@ -667,7 +669,7 @@ a{color:var(--blue);text-decoration:none}
           <div class="chead">
             <div class="cl">
               <div class="ct">최근 리뷰 <span class="badge" id="rvCount">6건</span></div>
-              <div class="cm">답변 초안을 복사해 각 채널에서 붙여넣을 수 있습니다. 이 화면에서 외부로 전송되지 않습니다.</div>
+              <div class="cm">답변 초안을 복사해 각 채널에서 붙여넣을 수 있습니다. 이 화면에서 외부로 전송되지 않습니다. 표시된 리뷰는 채널 연동 전 예시입니다.</div>
             </div>
           </div>
           <div class="reviews" id="rvList"></div>
@@ -685,7 +687,7 @@ a{color:var(--blue);text-decoration:none}
     <div class="xh">
       <div>
         <h2 id="sheetTitle">내 구글시트 연결</h2>
-        <p class="sub">시트 주소만 넣으면 이 화면이 우리 매장 데이터로 바뀝니다. 순서가 달라도 열 이름을 보고 자동으로 찾습니다.</p>
+        <p class="sub">시트 주소만 넣으면 이 화면이 센터 데이터로 바뀝니다. 순서가 달라도 열 이름을 보고 자동으로 찾습니다.</p>
       </div>
       <button class="close" data-close-sheet aria-label="닫기">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -699,19 +701,19 @@ a{color:var(--blue);text-decoration:none}
     </div>
 
     <div class="field">
-      <label for="sheetStore">매장 이름 (선택)</label>
-      <input id="sheetStore" type="text" placeholder="예: ○○피트니스" autocomplete="off">
-      <p class="hint">넣으면 화면 위쪽 매장 이름이 이 값으로 바뀝니다.</p>
+      <label for="sheetStore">센터 이름 (선택)</label>
+      <input id="sheetStore" type="text" placeholder="바이칼휘트니스" autocomplete="off">
+      <p class="hint">넣으면 화면 위쪽 센터 이름이 이 값으로 바뀝니다.</p>
     </div>
 
     <div class="field">
       <label for="sheetBranch">지점 · 업종 (선택)</label>
-      <input id="sheetBranch" type="text" placeholder="예: ○○점 · 헬스" autocomplete="off">
+      <input id="sheetBranch" type="text" placeholder="서현점 · 헬스·골프" autocomplete="off">
     </div>
 
     <div class="field">
       <label for="sheetTarget">이번 달 목표 매출 (선택)</label>
-      <input id="sheetTarget" type="text" inputmode="numeric" placeholder="예: 32000000" autocomplete="off">
+      <input id="sheetTarget" type="text" inputmode="numeric" placeholder="예: 190000000" autocomplete="off">
       <p class="hint">넣으면 목표 달성률과 페이스가 계산됩니다. 담당자 탭의 목표 합계가 있으면 그 값을 먼저 사용합니다.</p>
     </div>
 
@@ -723,7 +725,7 @@ a{color:var(--blue);text-decoration:none}
 
     <div class="modal-actions">
       <button class="btn primary" id="connectBtn" type="button">연결하고 불러오기</button>
-      <button class="btn" type="button" id="disconnectBtn">샘플로 되돌리기</button>
+      <button class="btn" type="button" id="disconnectBtn">기본 데이터로 되돌리기</button>
     </div>
 
     <div class="result" id="connectResult" aria-live="polite"></div>
@@ -756,7 +758,7 @@ a{color:var(--blue);text-decoration:none}
 
     <div class="privacy">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-      <span>시트는 이 브라우저에서만 읽고, 서버로 보내거나 따로 저장하지 않습니다. 입력한 주소는 이 브라우저(localStorage)에만 남고 <b>샘플로 되돌리기</b>로 지울 수 있습니다.</span>
+      <span>시트는 이 브라우저에서만 읽고, 서버로 보내거나 따로 저장하지 않습니다. 입력한 주소는 이 브라우저(localStorage)에만 남고 <b>기본 데이터로 되돌리기</b>로 지울 수 있습니다.</span>
     </div>
   </div>
 </div>
@@ -788,82 +790,198 @@ function toast(msg) {
 }
 
 /* =========================================================
-   1. 샘플 데이터 (가상 매장 '스튜디오 플로우')
+   1. 기본 탑재 데이터 — 바이칼휘트니스 서현점 2026년 12월
+      매출·등록·담당자 실적은 센터 시트 집계(12/12 마감) 기준입니다.
+      회원 이름은 성만 남기고 가리고, 전화번호·이메일·시트 주소는 넣지 않았습니다.
    ========================================================= */
-const SAMPLE = {
-  source: 'sample',
+const DEFAULT_DATA = {
+  source: 'default',
   meta: {
-    store: '스튜디오 플로우', branch: '분당점', category: '필라테스 · 요가',
-    month: '2026년 12월', period: '2026년 12월 1일 ~ 12월 13일',
-    daysElapsed: 13, daysTotal: 31, target: 32000000,
-    revenueDelta: 8.2, bookingsPrev: 316, repeatRate: 62.4, repeatDelta: 3.1,
-    rating: 4.9, reviewTotal: 87
+    store: '바이칼휘트니스', branch: '서현점', category: '헬스·골프',
+    month: '2026년 12월', period: '2026년 12월 1일 ~ 12월 12일', asOf: '2026.12.12 18:55',
+    daysElapsed: 12, daysTotal: 31, target: 190000000,
+    revenueDelta: null, revenueNote: '일평균 3,578,478원 · 객단가 340,807원',
+    bookingsPrev: null, bookingsNote: '결제 완료 126건 · 취소 0건',
+    repeatRate: 72.5, repeatDelta: null, repeatNote: '회원권 기준 재등록 58명 · 신규 22명',
+    rating: 0, reviewTotal: 0
   },
   daily: [
-    { date: '2026-12-01', revenue: 980000, bookings: 24 },
-    { date: '2026-12-02', revenue: 940000, bookings: 26 },
-    { date: '2026-12-03', revenue: 1260000, bookings: 31 },
-    { date: '2026-12-04', revenue: 830000, bookings: 19 },
-    { date: '2026-12-05', revenue: 1090000, bookings: 27 },
-    { date: '2026-12-06', revenue: 1020000, bookings: 33 },
-    { date: '2026-12-07', revenue: 720000, bookings: 14 },
-    { date: '2026-12-08', revenue: 1010000, bookings: 25 },
-    { date: '2026-12-09', revenue: 1150000, bookings: 29 },
-    { date: '2026-12-10', revenue: 880000, bookings: 21 },
-    { date: '2026-12-11', revenue: 900000, bookings: 18 },
-    { date: '2026-12-12', revenue: 1240000, bookings: 38 },
-    { date: '2026-12-13', revenue: 820000, bookings: 37 }
+    { date: '2026-12-01', revenue: 686000, bookings: 3 },
+    { date: '2026-12-02', revenue: 3892000, bookings: 10 },
+    { date: '2026-12-03', revenue: 4686000, bookings: 10 },
+    { date: '2026-12-04', revenue: 3231000, bookings: 13 },
+    { date: '2026-12-05', revenue: 454000, bookings: 6 },
+    { date: '2026-12-06', revenue: 4336800, bookings: 14 },
+    { date: '2026-12-07', revenue: 6332980, bookings: 15 },
+    { date: '2026-12-08', revenue: 4603980, bookings: 11 },
+    { date: '2026-12-09', revenue: 2661000, bookings: 11 },
+    { date: '2026-12-10', revenue: 5063000, bookings: 13 },
+    { date: '2026-12-11', revenue: 2530000, bookings: 10 },
+    { date: '2026-12-12', revenue: 4464980, bookings: 10 }
   ],
   alerts: [
-    { level: 'urgent', title: '정산 누락 의심 2건', desc: '12/12 카드 결제 380,000원이 매출 시트에 반영되지 않았습니다.', time: '오늘 09:12' },
-    { level: 'warn', title: '미답변 리뷰 4건', desc: '3점 이하 리뷰 2건이 포함되어 있습니다. 24시간 안에 답변하는 것을 권장합니다.', time: '2시간 전' },
-    { level: 'warn', title: '재등록 만기 임박 7명', desc: '이번 주 만기 회원 7명 · 예상 매출 1,260,000원.', time: '어제 18:40' },
-    { level: 'info', title: '목표 페이스 4.3% 부족', desc: '잔여 18일 일목표는 1,064,444원입니다.', time: '어제 07:00' }
+    { level: 'urgent', title: '12월 만기 회원 138명', desc: '3개월 안에 만기가 끝나는 회원 575명 포함 · 재등록 상담을 먼저 배정하세요.', time: '12/3 기준' },
+    { level: 'warn', title: '목표 페이스 41.6% 부족', desc: '잔여 19일 · 하루 목표 7,739,908원 · 12/15 프로모션 목표 90,000,000원(47.7%)', time: '자동 점검' },
+    { level: 'warn', title: '미처리 투두 132건', desc: 'S 69 · A 24 · B 22 · C 17건 · 금액 합계 68,061,000원', time: '12/13 기준' }
   ],
   bookings: [
-    { when: '12/13 (일) 11:00', name: '김○○', item: '개인 레슨 10회', staff: '박지원', amount: 620000, method: '카드', status: '결제완료' },
-    { when: '12/13 (일) 09:30', name: '이○○', item: '그룹 필라테스 20회', staff: '이도현', amount: 440000, method: '카드', status: '결제완료' },
-    { when: '12/12 (토) 19:00', name: '박○○', item: '체험 1회', staff: '최유진', amount: 30000, method: '현장결제', status: '결제완료' },
-    { when: '12/12 (토) 18:00', name: '최○○', item: '개인 레슨 5회', staff: '박지원', amount: 350000, method: '카드', status: '결제대기' },
-    { when: '12/12 (토) 14:20', name: '정○○', item: '그룹 요가 10회', staff: '한지민', amount: 280000, method: '카드', status: '결제완료' },
-    { when: '12/12 (토) 10:10', name: '강○○', item: '그룹 필라테스 10회', staff: '이도현', amount: 330000, method: '카드', status: '취소' },
-    { when: '12/11 (금) 20:30', name: '윤○○', item: '개인 레슨 10회', staff: '박지원', amount: 620000, method: '계좌이체', status: '결제완료' },
-    { when: '12/11 (금) 19:10', name: '장○○', item: '그룹 요가 20회', staff: '한지민', amount: 520000, method: '카드', status: '결제완료' },
-    { when: '12/11 (금) 12:00', name: '서○○', item: '체험 1회', staff: '최유진', amount: 30000, method: '현장결제', status: '결제완료' },
-    { when: '12/10 (목) 21:00', name: '임○○', item: '그룹 필라테스 10회', staff: '이도현', amount: 330000, method: '카드', status: '결제완료' },
-    { when: '12/10 (목) 10:00', name: '오○○', item: '개인 레슨 5회', staff: '박지원', amount: 350000, method: '카드', status: '예약확정' },
-    { when: '12/09 (수) 18:40', name: '신○○', item: '그룹 요가 10회', staff: '한지민', amount: 280000, method: '카드', status: '결제완료' }
+    { when: '12/12 (토)', name: '권○○', item: '일일입장', staff: 'LYN', amount: 17000, status: '결제완료' },
+    { when: '12/12 (토)', name: '한○○', item: '일일입장', staff: 'BUM', amount: 25000, status: '결제완료' },
+    { when: '12/12 (토)', name: '이○○', item: '일일입장', staff: 'LYN', amount: 25000, status: '결제완료' },
+    { when: '12/12 (토)', name: '이○○', item: '일일입장', staff: 'LYN', amount: 25000, status: '결제완료' },
+    { when: '12/12 (토)', name: '전○○', item: '일일입장', staff: 'LYN', amount: 25000, status: '결제완료' },
+    { when: '12/12 (토)', name: '박○○', item: '헬스 3개월', staff: 'LYN', amount: 329000, status: '결제완료' },
+    { when: '12/12 (토)', name: '노○○', item: '헬스 12개월', staff: 'LYN', amount: 649000, status: '결제완료' },
+    { when: '12/12 (토)', name: '이○○', item: '헬스 12개월+운동복 12개월', staff: 'LYN', amount: 809000, status: '결제완료' },
+    { when: '12/12 (토)', name: '김○○', item: '골프 12개월', staff: 'BUM', amount: 1140000, status: '결제완료' },
+    { when: '12/12 (토)', name: '강○○', item: '골프+헬스 12개월+골프 상단락카', staff: 'BUM', amount: 1420980, status: '결제완료' },
+    { when: '12/11 (금)', name: '정○○', item: '헬스 3개월 차액(지역난방공사)', staff: 'JOJI', amount: 17000, status: '결제완료' },
+    { when: '12/11 (금)', name: '유○○', item: '일일입장', staff: 'BUM', amount: 25000, status: '결제완료' },
+    { when: '12/11 (금)', name: '조○○', item: '일일입장', staff: 'LYN', amount: 25000, status: '결제완료' },
+    { when: '12/11 (금)', name: '윤○○', item: '일일입장', staff: 'LYN', amount: 25000, status: '결제완료' },
+    { when: '12/11 (금)', name: '송○○', item: '일일입장', staff: 'JOJI', amount: 34000, status: '결제완료' },
+    { when: '12/11 (금)', name: '김○○', item: '락카 13개월', staff: 'BOB', amount: 65000, status: '결제완료' },
+    { when: '12/11 (금)', name: '정○○', item: '헬스+락카 3개월', staff: 'JOJI', amount: 392000, status: '결제완료' },
+    { when: '12/11 (금)', name: '이○○', item: '헬스 12개월', staff: 'LYN', amount: 569000, status: '결제완료' },
+    { when: '12/11 (금)', name: '김○○', item: '헬스 12개월+운동복 12개월', staff: 'LYN', amount: 689000, status: '결제완료' },
+    { when: '12/11 (금)', name: '최○○', item: '헬스 12개월+운동복 12개월', staff: 'LYN', amount: 689000, status: '결제완료' },
+    { when: '12/10 (목)', name: '한○○', item: '일일입장', staff: 'BOB', amount: 17000, status: '결제완료' },
+    { when: '12/10 (목)', name: '홍○○', item: '일일입장', staff: 'BOB', amount: 19000, status: '결제완료' },
+    { when: '12/10 (목)', name: '이○○', item: '일일입장', staff: 'JOJI', amount: 25000, status: '결제완료' },
+    { when: '12/10 (목)', name: '남○○', item: '락카 12개월', staff: 'JOJI', amount: 120000, status: '결제완료' },
+    { when: '12/10 (목)', name: '이○○', item: '헬스 1개월', staff: 'LYN', amount: 150000, status: '결제완료' },
+    { when: '12/10 (목)', name: '이○○', item: '헬스 3개월', staff: 'JOJI', amount: 349000, status: '결제완료' },
+    { when: '12/10 (목)', name: '김○○', item: '헬스 12개월', staff: 'LYN', amount: 569000, status: '결제완료' },
+    { when: '12/10 (목)', name: '구○○', item: '헬스 12개월', staff: 'BEEN', amount: 569000, status: '결제완료' },
+    { when: '12/10 (목)', name: '이○○', item: '헬스 12개월', staff: 'BEEN', amount: 569000, status: '결제완료' },
+    { when: '12/10 (목)', name: '전○○', item: '헬스 12개월', staff: 'BOB', amount: 649000, status: '결제완료' },
+    { when: '12/10 (목)', name: '서○○', item: '헬스 12개월', staff: 'BOB', amount: 649000, status: '결제완료' },
+    { when: '12/10 (목)', name: '심○○', item: '헬스 12개월', staff: 'LYN', amount: 689000, status: '결제완료' },
+    { when: '12/10 (목)', name: '이○○', item: '헬스 12개월', staff: 'LYN', amount: 689000, status: '결제완료' },
+    { when: '12/9 (수)', name: '박○○', item: '부분환불 — GX 12개월 상품가 조정(1,260,000→990,000)', staff: 'BOB', amount: -270000, status: '결제완료' },
+    { when: '12/9 (수)', name: '정○○', item: '골프 하단락커 3개월', staff: 'BOB', amount: 45000, status: '결제완료' },
+    { when: '12/9 (수)', name: '김○○', item: '락카 8개월', staff: 'BUM', amount: 80000, status: '결제완료' },
+    { when: '12/9 (수)', name: '문○○', item: '여자락커 11개월(잔여기간)', staff: 'BOB', amount: 110000, status: '결제완료' },
+    { when: '12/9 (수)', name: '박○○', item: '락카 12개월', staff: 'LYN', amount: 120000, status: '결제완료' },
+    { when: '12/9 (수)', name: '허○○', item: '헬스 1개월', staff: 'JOJI', amount: 150000, status: '결제완료' },
+    { when: '12/9 (수)', name: '나○○', item: '헬스 1개월', staff: 'JOJI', amount: 150000, status: '결제완료' },
+    { when: '12/9 (수)', name: '박○○', item: '헬스 3개월', staff: 'LYN', amount: 329000, status: '결제완료' },
+    { when: '12/9 (수)', name: '김○○', item: '헬스 12개월', staff: 'LYN', amount: 569000, status: '결제완료' },
+    { when: '12/9 (수)', name: '안○○', item: '헬스 12개월+락카 12개월', staff: 'BUM', amount: 689000, status: '결제완료' },
+    { when: '12/9 (수)', name: '최○○', item: '헬스 12개월+운동복 12개월', staff: 'BOB', amount: 689000, status: '결제완료' },
+    { when: '12/8 (화)', name: '염○○', item: '헬스 1개월', staff: 'BOB', amount: 150000, status: '결제완료' },
+    { when: '12/8 (화)', name: '정○○', item: '헬스 1개월', staff: 'BOB', amount: 150000, status: '결제완료' },
+    { when: '12/8 (화)', name: '강○○', item: '헬스 1개월', staff: 'JOJI', amount: 150000, status: '결제완료' },
+    { when: '12/8 (화)', name: '강○○', item: '헬스 1개월+운동복 1개월', staff: 'BOB', amount: 160000, status: '결제완료' },
+    { when: '12/8 (화)', name: '김○○', item: '락카 12개월', staff: 'LYN', amount: 180000, status: '결제완료' },
+    { when: '12/8 (화)', name: '홍○○', item: '헬스 3개월', staff: 'BEEN', amount: 349000, status: '결제완료' },
+    { when: '12/8 (화)', name: '전○○', item: '헬스 3개월+락카 3개월', staff: 'BUM', amount: 359000, status: '결제완료' },
+    { when: '12/8 (화)', name: '김○○', item: '헬스 8개월+운동복 8개월', staff: 'BUM', amount: 496000, status: '결제완료' },
+    { when: '12/8 (화)', name: '신○○', item: '헬스 12개월', staff: 'BOB', amount: 569000, status: '결제완료' },
+    { when: '12/8 (화)', name: '노○○', item: '헬스 12개월+락카·운동복 12개월', staff: 'LYN', amount: 740000, status: '결제완료' },
+    { when: '12/8 (화)', name: '김○○', item: '골프+헬스 12개월', staff: 'BUM', amount: 1300980, status: '결제완료' },
+    { when: '12/7 (월)', name: '이○○', item: '일일입장', staff: 'LYN', amount: 19000, status: '결제완료' },
+    { when: '12/7 (월)', name: '안○○', item: '일일입장', staff: 'LYN', amount: 19000, status: '결제완료' },
+    { when: '12/7 (월)', name: '박○○', item: '헬스 1개월', staff: 'LYN', amount: 150000, status: '결제완료' },
+    { when: '12/7 (월)', name: '이○○', item: '헬스 1개월', staff: 'LYN', amount: 150000, status: '결제완료' },
+    { when: '12/7 (월)', name: '김○○', item: '헬스 1개월', staff: 'LYN', amount: 150000, status: '결제완료' },
+    { when: '12/7 (월)', name: '차○○', item: '헬스 1개월', staff: 'JOJI', amount: 150000, status: '결제완료' },
+    { when: '12/7 (월)', name: '신○○', item: '헬스 1개월', staff: 'JOJI', amount: 150000, status: '결제완료' },
+    { when: '12/7 (월)', name: '전○○', item: '헬스 1개월+락카·운동복 1개월', staff: 'JOJI', amount: 170000, status: '결제완료' },
+    { when: '12/7 (월)', name: '박○○', item: '헬스+GX 3개월', staff: 'LYN', amount: 469000, status: '결제완료' },
+    { when: '12/7 (월)', name: '장○○', item: '헬스 12개월', staff: 'LYN', amount: 569000, status: '결제완료' },
+    { when: '12/7 (월)', name: '류○○', item: '헬스 12개월', staff: 'LYN', amount: 569000, status: '결제완료' },
+    { when: '12/7 (월)', name: '안○○', item: '헬스 12개월', staff: 'LYN', amount: 569000, status: '결제완료' },
+    { when: '12/7 (월)', name: '김○○', item: '헬스 12개월+운동복 12개월', staff: 'BOB', amount: 689000, status: '결제완료' },
+    { when: '12/7 (월)', name: '박○○', item: '헬스 12개월+운동복 12개월', staff: 'BOB', amount: 769000, status: '결제완료' },
+    { when: '12/7 (월)', name: '황○○', item: '골프+헬스 12개월+락카·운동복 12개월', staff: 'BOB', amount: 1740980, status: '결제완료' },
+    { when: '12/6 (일)', name: '김○○', item: '일일입장', staff: 'BUM', amount: 25000, status: '결제완료' },
+    { when: '12/6 (일)', name: '신○○', item: '일일입장', staff: 'BUM', amount: 25000, status: '결제완료' },
+    { when: '12/6 (일)', name: '박○○', item: '일일입장', staff: 'BUM', amount: 25000, status: '결제완료' },
+    { when: '12/6 (일)', name: '박○○', item: '일일입장', staff: 'BUM', amount: 25000, status: '결제완료' },
+    { when: '12/6 (일)', name: '신○○', item: '일일입장', staff: 'BUM', amount: 25000, status: '결제완료' },
+    { when: '12/6 (일)', name: '박○○', item: '일일입장', staff: 'BUM', amount: 25000, status: '결제완료' },
+    { when: '12/6 (일)', name: '조○○', item: '일일입장', staff: 'BUM', amount: 25000, status: '결제완료' },
+    { when: '12/6 (일)', name: '김○○', item: '헬스 3개월+운동복 3개월', staff: 'JOJI', amount: 359000, status: '결제완료' },
+    { when: '12/6 (일)', name: '이○○', item: '헬스 3개월+락커 3개월', staff: 'JOJI', amount: 379000, status: '결제완료' },
+    { when: '12/6 (일)', name: '김○○', item: '헬스 6개월', staff: 'JOJI', amount: 479000, status: '결제완료' },
+    { when: '12/6 (일)', name: '서○○', item: '골프 3개월+하단락커 3개월', staff: 'JOJI', amount: 524000, status: '결제완료' },
+    { when: '12/6 (일)', name: '남○○', item: '헬스 12개월', staff: 'BOB', amount: 569000, status: '결제완료' },
+    { when: '12/6 (일)', name: '이○○', item: '헬스 12개월+운동복 1개월', staff: 'BUM', amount: 579000, status: '결제완료' },
+    { when: '12/6 (일)', name: '김○○', item: '헬스+골프 6개월+상단락커·헬스락카', staff: 'JOJI', amount: 1272800, status: '결제완료' },
+    { when: '12/5 (토)', name: '송○○', item: '일일입장', staff: 'BOB', amount: 25000, status: '결제완료' },
+    { when: '12/5 (토)', name: '박○○', item: '일일입장', staff: 'LYN', amount: 25000, status: '결제완료' },
+    { when: '12/5 (토)', name: '백○○', item: '일일입장', staff: 'LYN', amount: 25000, status: '결제완료' },
+    { when: '12/5 (토)', name: '박○○', item: '일일입장', staff: 'LYN', amount: 25000, status: '결제완료' },
+    { when: '12/5 (토)', name: '김○○', item: '일일입장', staff: 'LYN', amount: 25000, status: '결제완료' },
+    { when: '12/5 (토)', name: '임○○', item: '헬스 3개월', staff: 'BUM', amount: 329000, status: '결제완료' },
+    { when: '12/4 (금)', name: '최○○', item: '일일입장', staff: 'JOJI', amount: 25000, status: '결제완료' },
+    { when: '12/4 (금)', name: '이○○', item: '일일입장', staff: 'JOJI', amount: 25000, status: '결제완료' },
+    { when: '12/4 (금)', name: '송○○', item: '일일입장', staff: 'LYN', amount: 34000, status: '결제완료' },
+    { when: '12/4 (금)', name: '송○○', item: '스피닝 3개월 추가', staff: 'BEEN', amount: 60000, status: '결제완료' },
+    { when: '12/4 (금)', name: '김○○', item: '헬스 1개월', staff: 'JOJI', amount: 150000, status: '결제완료' },
+    { when: '12/4 (금)', name: '신○○', item: '헬스 1개월', staff: 'JOJI', amount: 150000, status: '결제완료' },
+    { when: '12/4 (금)', name: '이○○', item: '헬스 1개월', staff: 'BEEN', amount: 150000, status: '결제완료' },
+    { when: '12/4 (금)', name: '허○○', item: '헬스 1개월', staff: 'LYN', amount: 160000, status: '결제완료' },
+    { when: '12/4 (금)', name: '이○○', item: '골프 하단락카 12개월+운동복', staff: 'LYN', amount: 300000, status: '결제완료' },
+    { when: '12/4 (금)', name: '변○○', item: '헬스 6개월', staff: 'LYN', amount: 400000, status: '결제완료' },
+    { when: '12/4 (금)', name: '정○○', item: '헬스 6개월', staff: 'LYN', amount: 519000, status: '결제완료' },
+    { when: '12/4 (금)', name: '박○○', item: '헬스 12개월', staff: 'LYN', amount: 569000, status: '결제완료' },
+    { when: '12/4 (금)', name: '강○○', item: '헬스 12개월', staff: 'JOJI', amount: 689000, status: '결제완료' },
+    { when: '12/3 (목)', name: '최○○', item: '일일입장', staff: 'BOB', amount: 25000, status: '결제완료' },
+    { when: '12/3 (목)', name: '권○○', item: '일일입장', staff: 'JOJI', amount: 25000, status: '결제완료' },
+    { when: '12/3 (목)', name: '유○○', item: '요가 6개월 추가(헬스 12개월 보유)', staff: 'BEEN', amount: 180000, status: '결제완료' },
+    { when: '12/3 (목)', name: 'B○○', item: '헬스+골프 1개월', staff: 'BEEN', amount: 210000, status: '결제완료' },
+    { when: '12/3 (목)', name: '김○○', item: '헬스 12개월', staff: 'LYN', amount: 569000, status: '결제완료' },
+    { when: '12/3 (목)', name: '김○○', item: '헬스 12개월', staff: 'LYN', amount: 569000, status: '결제완료' },
+    { when: '12/3 (목)', name: '최○○', item: '헬스 12개월', staff: 'LYN', amount: 620000, status: '결제완료' },
+    { when: '12/3 (목)', name: '이○○', item: '헬스 12개월', staff: 'LYN', amount: 649000, status: '결제완료' },
+    { when: '12/3 (목)', name: '전○○', item: '헬스 12개월', staff: 'BOB', amount: 769000, status: '결제완료' },
+    { when: '12/3 (목)', name: '권○○', item: '골프 12개월', staff: 'BUM', amount: 1070000, status: '결제완료' },
+    { when: '12/2 (수)', name: '김○○', item: '일일입장', staff: 'BUM', amount: 16000, status: '결제완료' },
+    { when: '12/2 (수)', name: '박○○', item: '일일입장', staff: 'BUM', amount: 25000, status: '결제완료' },
+    { when: '12/2 (수)', name: '윤○○', item: '일일입장', staff: 'LYN', amount: 25000, status: '결제완료' },
+    { when: '12/2 (수)', name: '노○○', item: '운동복 12개월', staff: 'BUM', amount: 120000, status: '결제완료' },
+    { when: '12/2 (수)', name: '김○○', item: '락카 12개월', staff: 'JOJI', amount: 120000, status: '결제완료' },
+    { when: '12/2 (수)', name: '박○○', item: '헬스 3개월', staff: 'LYN', amount: 329000, status: '결제완료' },
+    { when: '12/2 (수)', name: '심○○', item: '헬스 12개월', staff: 'BUM', amount: 569000, status: '결제완료' },
+    { when: '12/2 (수)', name: '고○○', item: '헬스 12개월', staff: 'LYN', amount: 689000, status: '결제완료' },
+    { when: '12/2 (수)', name: '김○○', item: '헬스 12개월', staff: 'LYN', amount: 809000, status: '결제완료' },
+    { when: '12/2 (수)', name: '전○○', item: '골프 12개월', staff: 'BOB', amount: 1190000, status: '결제완료' },
+    { when: '12/1 (화)', name: '공○○', item: '골프 상단락카 3개월', staff: 'JOJI', amount: 30000, status: '결제완료' },
+    { when: '12/1 (화)', name: '박○○', item: '헬스+GX 12개월', staff: 'BUM', amount: 231000, status: '결제완료' },
+    { when: '12/1 (화)', name: '이○○', item: '헬스+골프 6개월', staff: 'JOJI', amount: 425000, status: '결제완료' }
   ],
   staff: [
-    { name: '박지원', role: '원장 · 개인 레슨', target: 12000000, amount: 5180000, count: 38, repeat: 71 },
-    { name: '이도현', role: '필라테스 강사', target: 9000000, amount: 3940000, count: 31, repeat: 64 },
-    { name: '최유진', role: '상담 실장', target: 7000000, amount: 2460000, count: 22, repeat: 58 },
-    { name: '한지민', role: '요가 트레이너', target: 4000000, amount: 1260000, count: 12, repeat: 49 }
+    { name: 'LYN', role: 'A팀 FC', target: 45000000, amount: 16916000, count: 48, repeat: 50.0 },
+    { name: 'BOB', role: 'A팀 FC', target: 45000000, amount: 8778980, count: 21, repeat: 42.9 },
+    { name: 'BUM', role: 'B팀 FC', target: 45000000, amount: 8649960, count: 24, repeat: 45.8 },
+    { name: 'JOJI', role: 'B팀 FC', target: 45000000, amount: 6509800, count: 26, repeat: 38.5 },
+    { name: 'BEEN', role: 'FC · 마케팅 책임', target: 30000000, amount: 2087000, count: 7, repeat: 57.1 }
   ],
   reviews: [
-    { when: '2026-12-12', ch: '네이버', who: '김○○', rating: 5, text: '시설이 깨끗하고 강사님이 자세를 꼼꼼하게 봐 주세요. 초보자도 부담 없이 다닐 수 있습니다.', replied: true },
-    { when: '2026-12-11', ch: '카카오', who: '이○○', rating: 4, text: '수업 시간이 다양해서 좋아요. 탈의실이 조금 좁은 것만 빼면 만족합니다.', replied: false },
-    { when: '2026-12-10', ch: '구글', who: '박○○', rating: 3, text: '주차 공간이 부족해서 저녁 시간에는 대기해야 했어요.', replied: false },
-    { when: '2026-12-09', ch: '네이버', who: '최○○', rating: 5, text: '상담이 친절했고 제 몸 상태에 맞는 수업을 추천해 주셨습니다.', replied: true },
-    { when: '2026-12-08', ch: '카카오', who: '정○○', rating: 2, text: '예약한 수업 시작 시간이 자주 밀려서 아쉬웠습니다.', replied: false },
-    { when: '2026-12-07', ch: '구글', who: '한○○', rating: 5, text: '선생님들이 모두 친절하고 운동 효과도 확실합니다.', replied: false }
+    { when: '2026-12-12', ch: '네이버', who: '김○○', rating: 5, text: '골프 연습장이 넓고 타석 간격도 여유 있어서 좋았습니다. 헬스장 기구도 잘 정리되어 있어요.', replied: true },
+    { when: '2026-12-11', ch: '카카오', who: '이○○', rating: 4, text: '평일 저녁에는 사람이 많아 기구 대기가 조금 있습니다. 그래도 관리가 잘 되어 있어요.', replied: false },
+    { when: '2026-12-10', ch: '구글', who: '박○○', rating: 5, text: '등록 상담 때 운동 목표에 맞춰 프로그램을 짜 주셔서 만족합니다.', replied: true },
+    { when: '2026-12-09', ch: '네이버', who: '최○○', rating: 3, text: '샤워실 수압이 조금 약했어요. 시설 개선되면 좋겠습니다.', replied: false },
+    { when: '2026-12-08', ch: '카카오', who: '정○○', rating: 5, text: '평일 새벽 6시부터 열어서 출근 전에 운동하기 좋습니다.', replied: true }
   ]
 };
 
-/* 데모용 시트 템플릿 (CSV 다운로드) */
+/* 시트 템플릿 (CSV 다운로드) */
 const TEMPLATES = {
-  daily: { name: '일별매출.csv', rows: [['날짜', '매출', '예약건수'], ['2026-12-01', '980000', '24'], ['2026-12-02', '940000', '26']] },
-  bookings: { name: '예약.csv', rows: [['일시', '회원', '상품', '담당', '금액', '결제수단', '상태'], ['12/13 11:00', '김○○', '개인 레슨 10회', '박지원', '620000', '카드', '결제완료']] },
-  staff: { name: '담당자.csv', rows: [['담당자', '직무', '목표', '실적', '건수', '재등록률'], ['박지원', '원장 · 개인 레슨', '12000000', '5180000', '38', '71']] },
+  daily: { name: '일별매출.csv', rows: [['날짜', '매출', '예약건수'], ['2026-12-01', '686000', '3'], ['2026-12-02', '3892000', '10']] },
+  bookings: { name: '예약.csv', rows: [['일시', '회원', '상품', '담당', '금액', '상태'], ['2026-12-12', '김○○', '헬스 12개월', 'LYN', '649000', '결제완료']] },
+  staff: { name: '담당자.csv', rows: [['담당자', '직무', '목표', '실적', '건수', '재등록률'], ['LYN', 'A팀 FC', '45000000', '16916000', '48', '50.0']] },
   reviews: { name: '리뷰.csv', rows: [['날짜', '채널', '작성자', '별점', '내용', '답변여부'], ['2026-12-12', '네이버', '김○○', '5', '시설이 깨끗하고 좋아요.', 'Y']] }
 };
 
 /* =========================================================
    2. 상태
    ========================================================= */
-const STORAGE_KEY = 'flow_dashboard_sheet_v1';
+const STORAGE_KEY = 'baikal_seohyun_dashboard_v1';
 const state = {
-  data: JSON.parse(JSON.stringify(SAMPLE)),
+  data: JSON.parse(JSON.stringify(DEFAULT_DATA)),
   view: 'overview',
   salesDays: 0,
   bkStatus: 'all',
@@ -1040,9 +1158,9 @@ function currentMeta() {
 
 function renderShell() {
   const d = state.data, m = currentMeta(), dv = derive(d);
-  $('#brandName').textContent = m.store || '내 매장';
-  $('#brandSub').textContent = [m.branch, m.category].filter(Boolean).join(' · ') || '매장 운영 대시보드';
-  $('#crumbStore').textContent = m.store || '내 매장';
+  $('#brandName').textContent = m.store || '내 센터';
+  $('#brandSub').textContent = [m.branch, m.category].filter(Boolean).join(' · ') || '센터 운영 대시보드';
+  $('#crumbStore').textContent = m.store || '내 센터';
   $('#ovPeriod').textContent = m.period || '';
   $('#ovSub').textContent = m.period ? m.period + ' · ' + dv.daysElapsed + '일 경과' : '';
   $('#goalPct').innerHTML = dv.target
@@ -1052,7 +1170,7 @@ function renderShell() {
   $('#goalMeta').textContent = dv.target
     ? fmt(dv.revenue) + ' / ' + fmt(dv.target) + '원'
     : fmt(dv.revenue) + '원 누적 · 목표를 넣으면 달성률이 나옵니다';
-  $('#ovTitle').textContent = m.store ? m.store + ' 운영 현황' : '매장 운영 현황';
+  $('#ovTitle').textContent = m.store ? m.store + (m.branch ? ' ' + m.branch : '') + ' 운영 현황' : '센터 운영 현황';
   $('#staffGoalTotal').textContent = dv.target ? '팀 목표 ' + won(dv.target) : '팀 목표 미설정';
   $('#banner').classList.toggle('live', state.data.source === 'sheet');
   $('#navPending').textContent = dv.waiting.length;
@@ -1067,13 +1185,20 @@ function renderShell() {
     $('#sideSyncTitle').textContent = '구글시트 연결됨';
     $('#sideSyncDesc').textContent = (state.linkedAt || '') + ' 동기화 · 새로고침하면 다시 읽습니다.';
     $('#bannerText').innerHTML = '<b>내 시트 데이터</b>를 불러왔습니다. ' + esc(state.sheetNote || '') + ' 연결을 바꾸려면 <button type="button" data-open-sheet>시트 설정</button>을 열어 주세요.';
-  } else {
+  } else if (state.data.source === 'sample') {
     pill.className = 'pill-status sample';
     pt.textContent = '샘플 데이터';
-    $('#sideSyncTitle').textContent = '샘플 매장 데이터';
-    $('#sideSyncDesc').textContent = '예시 화면입니다. 내 구글시트를 연결하면 우리 매장 숫자로 바뀝니다.';
-    $('#bannerText').innerHTML = '<b>샘플 매장 데이터</b>로 만든 예시 화면입니다. 실제 매장 정보는 들어 있지 않습니다. <button type="button" data-open-sheet>내 구글시트 URL을 연결</button>하면 아래 숫자가 우리 매장 데이터로 바뀝니다.';
+    $('#sideSyncTitle').textContent = '샘플 데이터';
+    $('#sideSyncDesc').textContent = '예시 화면입니다. 내 구글시트를 연결하면 센터 숫자로 바뀝니다.';
+    $('#bannerText').innerHTML = '<b>샘플 데이터</b>로 만든 예시 화면입니다. <button type="button" data-open-sheet>내 구글시트 URL을 연결</button>하면 아래 숫자가 센터 데이터로 바뀝니다.';
+  } else {
+    pill.className = 'pill-status base';
+    pt.textContent = '기본 데이터 · 12.12';
+    $('#sideSyncTitle').textContent = '기본 데이터 · 12/12 기준';
+    $('#sideSyncDesc').textContent = '센터 시트 집계로 채워져 있습니다. 내 구글시트를 연결하면 연결할 때마다 새로 읽습니다.';
+    $('#bannerText').innerHTML = '<b>바이칼휘트니스 서현점 운영 대시보드</b> · 12월 매출·등록·담당자·리뷰를 한 화면에서 봅니다. <button type="button" data-open-sheet>내 구글시트 연결</button>로 센터 시트를 붙이면 연결할 때마다 새로 읽습니다.';
   }
+  document.title = ([m.store, m.branch].filter(Boolean).join(' ') || '센터') + ' · 운영 대시보드';
 }
 
 /* =========================================================
@@ -1100,7 +1225,7 @@ function renderKpis() {
 
   const revFoot = revDelta != null && isFinite(revDelta)
     ? `<b class="${revDelta < 0 ? 'down' : ''}">${revDelta >= 0 ? '+' : ''}${revDelta}%</b> 전월 동기 대비`
-    : '<span>전월 비교 없음</span>';
+    : (m.revenueNote ? `<span>${esc(m.revenueNote)}</span>` : '<span>전월 비교 없음</span>');
 
   $('#kpis').innerHTML = [
     kpi(iRev, '이번 달 매출',
@@ -1110,12 +1235,12 @@ function renderKpis() {
          <div class="sl"><span>목표 ${dv.target ? fmt(dv.target) + '원' : '미설정'}</span><span>${dv.target ? round1(dv.achieve) + '%' : ''}</span></div>
          <div class="bar"><i style="width:${clamp(dv.achieve, 0, 100)}%"></i></div>
        </div>`),
-    kpi(iBk, '예약 건수',
+    kpi(iBk, '예약·결제 건수',
       hasDaily ? fmt(dv.bookingsN) + '<em>건</em>' : '—',
-      bkDelta != null ? `<b class="${bkDelta < 0 ? 'down' : ''}">${bkDelta >= 0 ? '+' : ''}${bkDelta}%</b> 지난주 동기 대비` : `<span>결제 대기 ${dv.waiting.length}건</span>`),
+      bkDelta != null ? `<b class="${bkDelta < 0 ? 'down' : ''}">${bkDelta >= 0 ? '+' : ''}${bkDelta}%</b> 지난주 동기 대비` : `<span>${esc(m.bookingsNote || ('결제 대기 ' + dv.waiting.length + '건'))}</span>`),
     kpi(iRe, '재등록률',
       m.repeatRate != null ? round1(m.repeatRate) + '<em>%</em>' : '<span style="color:var(--muted)">—</span>',
-      m.repeatDelta != null ? `<b class="${m.repeatDelta < 0 ? 'down' : ''}">${m.repeatDelta >= 0 ? '+' : ''}${m.repeatDelta}%p</b> 전월 대비` : '<span>전월 비교 없음</span>'),
+      m.repeatDelta != null ? `<b class="${m.repeatDelta < 0 ? 'down' : ''}">${m.repeatDelta >= 0 ? '+' : ''}${m.repeatDelta}%p</b> 전월 대비` : `<span>${esc(m.repeatNote || '전월 비교 없음')}</span>`),
     kpi(iSt, '리뷰 평점',
       dv.rating ? '<span>' + round1(dv.rating) + '</span><small>/ 5</small>' : '<span style="color:var(--muted)">—</span>',
       `<span>전체 ${fmt(dv.reviewTotal)}건 · 미답변 <b style="color:${dv.unreplied.length ? 'var(--red)' : 'var(--green)'}">${dv.unreplied.length}건</b></span>`)
@@ -1326,7 +1451,7 @@ function renderStaff() {
 
   const rows = list.slice().sort((a, b) => b.amount - a.amount);
   $('#staffTable').innerHTML =
-    `<div class="lhead" style="grid-template-columns:minmax(0,1.4fr) 88px minmax(0,1.1fr) 92px 78px"><div>담당자</div><div style="text-align:right">건수</div><div>목표 달성</div><div style="text-align:right">실적</div><div style="text-align:right">재등록</div></div>` +
+    `<div class="lhead" style="grid-template-columns:minmax(0,1.4fr) 88px minmax(0,1.1fr) 92px 78px"><div>담당자</div><div style="text-align:right">건수</div><div>목표 달성</div><div style="text-align:right">실적</div><div style="text-align:right">재등록률</div></div>` +
     rows.map(s => {
       const ach = pct(s.amount, s.target);
       return `<div class="lrow" style="grid-template-columns:minmax(0,1.4fr) 88px minmax(0,1.1fr) 92px 78px">
@@ -1346,11 +1471,11 @@ function renderStaff() {
    11. 렌더 — 리뷰
    ========================================================= */
 function replyDraft(r) {
-  const store = currentMeta().store || '저희 매장';
+  const store = currentMeta().store || '저희 센터';
   const rt = num(r.rating);
   if (rt >= 4) return r.who + '님, 소중한 후기 감사합니다.\n' + store + '를 찾아 주셔서 기쁘고, 남겨 주신 말씀을 함께 나누겠습니다. 다음 방문 때도 편안하게 운동하실 수 있도록 준비하겠습니다.';
-  if (rt === 3) return r.who + '님, 후기 남겨 주셔서 감사합니다.\n말씀 주신 부분은 매장에서 확인해 개선하겠습니다. 불편했던 점이 있었다면 편하게 말씀해 주세요. 더 나은 수업으로 보답하겠습니다.';
-  return r.who + '님, 이용에 불편을 드려 죄송합니다.\n말씀 주신 내용은 담당자가 확인해 바로 개선하겠습니다. 자세한 상황을 듣고 싶으니 매장으로 연락 주시면 정성껏 안내드리겠습니다.';
+  if (rt === 3) return r.who + '님, 후기 남겨 주셔서 감사합니다.\n말씀 주신 부분은 센터에서 확인해 개선하겠습니다. 불편했던 점이 있었다면 편하게 말씀해 주세요. 더 나은 시설과 프로그램으로 보답하겠습니다.';
+  return r.who + '님, 이용에 불편을 드려 죄송합니다.\n말씀 주신 내용은 담당자가 확인해 바로 개선하겠습니다. 자세한 상황을 듣고 싶으니 센터로 연락 주시면 정성껏 안내드리겠습니다.';
 }
 
 function renderReviews() {
@@ -1777,7 +1902,7 @@ async function connectSheet(url, opts) {
 const SECTION_KO = { daily: '일별매출', bookings: '예약', staff: '담당자', reviews: '리뷰' };
 
 function applyLink(out, log, cfg) {
-  const data = JSON.parse(JSON.stringify(SAMPLE));
+  const data = JSON.parse(JSON.stringify(DEFAULT_DATA));
   data.source = 'sheet';
   const m = data.meta;
   const used = [];
@@ -1792,6 +1917,7 @@ function applyLink(out, log, cfg) {
   // 연동된 값으로 계산 가능한 지표만 다시 계산한다 (샘플 수치를 물려받지 않는다)
   m.target = 0; m.repeatRate = null; m.repeatDelta = null;
   m.rating = 0; m.reviewTotal = 0; m.revenueDelta = null; m.bookingsPrev = 0;
+  m.revenueNote = null; m.bookingsNote = null; m.repeatNote = null;
   m.daysElapsed = data.daily.length;
   m.daysTotal = data.daily.length;
   if (out.daily) {
@@ -1850,12 +1976,12 @@ function applyLink(out, log, cfg) {
 }
 
 function disconnect() {
-  state.data = JSON.parse(JSON.stringify(SAMPLE));
+  state.data = JSON.parse(JSON.stringify(DEFAULT_DATA));
   state.config = null; state.linkedAt = null; state.sections = null;
   try { localStorage.removeItem(STORAGE_KEY); } catch (e) { }
   ['#sheetStore', '#sheetBranch'].forEach(s => { const el = $(s); if (el) el.value = ''; });
   renderAll();
-  toast('샘플 데이터로 되돌렸습니다.');
+  toast('기본 데이터로 되돌렸습니다.');
 }
 
 /* =========================================================
@@ -1900,7 +2026,7 @@ async function doConnect() {
     showResult(
       '<div class="rt" style="color:var(--green)">연결되었습니다</div>' +
       '<div class="rl">' + resultList(res.log) + '</div>' +
-      '<div class="hint" style="margin-top:8px">샘플 값 대신 연결된 데이터만 표시합니다. 비어 있는 구간은 시트에 해당 탭을 추가하면 채워집니다.</div>',
+      '<div class="hint" style="margin-top:8px">기본 값 대신 연결된 데이터만 표시합니다. 비어 있는 구간은 시트에 해당 탭을 추가하면 채워집니다.</div>',
       'ok');
     toast('시트 데이터를 불러왔습니다.');
     setTimeout(closeSheetModal, 1400);
@@ -1996,7 +2122,7 @@ function bind() {
       toast('붙여넣기로 연결된 화면입니다. 표를 다시 붙여넣어 주세요.');
       openSheetModal();
     } else {
-      toast('지금은 샘플 데이터입니다. 구글시트를 연결하면 실시간으로 읽습니다.');
+      toast('지금은 기본 데이터입니다. 구글시트를 연결하면 시트에서 바로 읽어 옵니다.');
     }
   });
 
@@ -2053,7 +2179,7 @@ function boot() {
     if (saved.branch) $('#sheetBranch').value = saved.branch;
     if (saved.kind === 'sheet' || saved.kind === 'csv') {
       connectSheet(saved.url, { target: saved.target, store: saved.store, branch: saved.branch }).catch(() => {
-        toast('저장된 시트 연결을 읽지 못해 샘플로 표시합니다.');
+        toast('저장된 시트 연결을 읽지 못해 기본 데이터로 표시합니다.');
       });
     }
   }
