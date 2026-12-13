@@ -1434,7 +1434,7 @@ function renderStaff() {
     $('#staffTable').innerHTML = emptyBlock('담당자 데이터가 없습니다.', '시트에 담당자 탭을 만들고 담당자·목표·실적·건수·재등록률 열을 넣어 주세요.');
     return;
   }
-  $('#staffSub').textContent = list.length + '명 · 실적 합계 ' + won(sum(list.map(s => s.amount))) + (dv.target ? ' (팀 목표 ' + round1(pct(sum(list.map(s => s.amount)), dv.target)) + '%)' : '');
+  $('#staffSub').textContent = list.length + '명 · 실적 합계 ' + won(sum(list.map(s => s.amount))) + (dv.target ? ' (팀 목표 대비 ' + round1(pct(sum(list.map(s => s.amount)), dv.target)) + '%)' : '') + ' · 재등록률은 담당자 상담 기준';
   $('#staffCards').innerHTML = list.map(s => {
     const ach = pct(s.amount, s.target);
     return `<div class="scard">
