@@ -1,0 +1,2017 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>스튜디오 플로우 · 매장 운영 대시보드</title>
+<meta name="description" content="매출·예약·리뷰를 한 화면에서 확인하는 매장 운영 대시보드. 내 구글시트를 연결하면 우리 매장 데이터로 바로 바뀝니다.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231261B0'/%3E%3Cpath d='M8 22V13m5 9V9m5 13v-6m5 6V11' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Pretendard;font-weight:400;font-display:swap;src:url('fonts/Pretendard-Regular.woff2') format('woff2')}
+@font-face{font-family:Pretendard;font-weight:500;font-display:swap;src:url('fonts/Pretendard-Medium.woff2') format('woff2')}
+@font-face{font-family:Pretendard;font-weight:600;font-display:swap;src:url('fonts/Pretendard-SemiBold.woff2') format('woff2')}
+@font-face{font-family:Pretendard;font-weight:700;font-display:swap;src:url('fonts/Pretendard-Bold.woff2') format('woff2')}
+@font-face{font-family:Pretendard;font-weight:800;font-display:swap;src:url('fonts/Pretendard-ExtraBold.woff2') format('woff2')}
+
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --blue:#1261B0; --blue-700:#0F5499; --blue-50:#EAF4FC; --blue-100:#D8EAF8; --blue-line:#C9DFF3;
+  --navy:#08457E; --ink:#16202E; --sub:#53657A; --muted:#8494A6; --line:#E4EAF1; --line-2:#EFF3F8;
+  --bg:#F6F9FC; --white:#fff;
+  --green:#0E8A5F; --green-50:#E6F4EE;
+  --amber:#A96200; --amber-50:#FFF3E2;
+  --red:#C81E1E; --red-50:#FDECEC;
+  --radius:14px; --radius-s:10px;
+  --pad:26px;
+}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  letter-spacing:-0.02em;-webkit-font-smoothing:antialiased;line-height:1.5}
+h1,h2,h3,h4,p,ul,ol{margin:0}
+button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,textarea,select{font:inherit;letter-spacing:inherit;color:inherit}
+a{color:var(--blue);text-decoration:none}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+
+/* ================= layout ================= */
+.app{display:grid;grid-template-columns:238px minmax(0,1fr);min-height:100vh}
+
+/* ================= sidebar ================= */
+.side{position:sticky;top:0;height:100vh;background:var(--white);border-right:1px solid var(--line);
+  padding:22px 14px 16px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;padding:0 6px 20px}
+.mark{width:36px;height:36px;border-radius:10px;background:var(--blue);color:#fff;display:grid;place-items:center;flex:none}
+.bname{font-size:14px;font-weight:800;line-height:1.3;letter-spacing:-0.01em}
+.bsub{font-size:11px;color:var(--muted);font-weight:500;margin-top:1px}
+.navlabel{font-size:10px;font-weight:700;color:#A3B0C0;letter-spacing:0.12em;padding:10px 8px 8px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.item{display:flex;align-items:center;gap:10px;width:100%;height:40px;padding:0 10px;border-radius:9px;
+  font-size:13.5px;font-weight:600;color:#40536A;text-align:left;transition:background .12s,color .12s}
+.item:hover{background:var(--blue-50);color:var(--blue)}
+.item .ic{width:18px;height:18px;flex:none;opacity:.7}
+.item.on{background:var(--blue);color:#fff}
+.item.on .ic{opacity:1}
+.item .count{margin-left:auto;font-size:10.5px;font-weight:800;background:var(--red);color:#fff;
+  border-radius:999px;padding:1px 6px;line-height:1.45}
+.item.on .count{background:rgba(255,255,255,.24)}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px;padding-top:16px}
+.goalcard{border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+.goalcard .t{font-size:11.5px;font-weight:600;color:var(--sub)}
+.goalcard .v{font-size:18px;font-weight:800;letter-spacing:-0.04em;margin-top:2px}
+.goalcard .v span{font-size:11.5px;font-weight:600;color:var(--muted);margin-left:4px}
+.bar{height:6px;border-radius:999px;background:#E9EFF5;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:999px}
+.bar.green i{background:var(--green)}
+.goalcard .m{font-size:11px;font-weight:500;color:var(--muted);margin-top:7px}
+.sync-card{background:var(--blue-50);border:1px solid var(--blue-line);border-radius:12px;padding:12px 13px}
+.sync-card .st{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:var(--blue)}
+.sync-card .sd{font-size:11px;font-weight:500;color:#6C8298;margin-top:5px;line-height:1.45}
+.sync-card button{margin-top:9px;width:100%;height:30px;border-radius:8px;background:#fff;border:1px solid var(--blue-line);
+  color:var(--blue);font-size:11.5px;font-weight:700}
+.side-user{display:flex;align-items:center;gap:9px;padding:14px 6px 0;border-top:1px solid var(--line);margin-top:2px}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--blue-100);color:var(--navy);
+  font-size:11px;font-weight:800;display:grid;place-items:center;flex:none}
+.uname{font-size:12.5px;font-weight:700}
+.urole{font-size:10.5px;color:var(--muted);font-weight:500}
+
+/* ================= topbar ================= */
+.main{min-width:0;display:flex;flex-direction:column}
+.top{height:64px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:10px;padding:0 var(--pad);position:sticky;top:0;z-index:20}
+.crumb{font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb b{color:var(--ink);font-weight:700}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.pill-status{display:flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:999px;
+  border:1px solid var(--line);background:#fff;font-size:11.5px;font-weight:700;color:var(--sub);white-space:nowrap}
+.pill-status .dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.pill-status.live{color:var(--green);border-color:#CDE9DC;background:var(--green-50)}
+.pill-status.live .dot{background:var(--green)}
+.pill-status.sample{color:var(--amber);border-color:#F0DCBB;background:var(--amber-50)}
+.pill-status.sample .dot{background:var(--amber)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 14px;border-radius:9px;
+  font-size:12.5px;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--ink);white-space:nowrap;
+  transition:border-color .12s,background .12s}
+.btn:hover{border-color:var(--blue-line);background:var(--blue-50);color:var(--blue)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:var(--blue-700);border-color:var(--blue-700);color:#fff}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--sub)}
+.btn.ghost:hover{background:var(--line-2);color:var(--ink)}
+.btn svg{width:15px;height:15px}
+.btn.sm{height:30px;padding:0 10px;font-size:11.5px;border-radius:8px}
+.icon-btn{width:36px;height:36px;border:1px solid var(--line);border-radius:9px;background:#fff;display:grid;place-items:center;color:var(--sub)}
+.icon-btn:hover{border-color:var(--blue-line);color:var(--blue);background:var(--blue-50)}
+.icon-btn svg{width:16px;height:16px}
+
+/* ================= content ================= */
+.content{width:100%;max-width:1280px;margin:0 auto;padding:22px var(--pad) 56px}
+.view{display:none;animation:fade .18s ease-out}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.banner{display:flex;align-items:flex-start;gap:10px;background:var(--blue-50);border:1px solid var(--blue-line);
+  border-radius:12px;padding:12px 14px;margin-bottom:18px}
+.banner .bi{width:16px;height:16px;color:var(--blue);flex:none;margin-top:2px}
+.banner p{font-size:12px;font-weight:500;color:#3D5F7E;line-height:1.55}
+.banner b{font-weight:700;color:var(--navy)}
+.banner button{font-size:12px;font-weight:700;color:var(--blue);text-decoration:underline;text-underline-offset:2px}
+.banner.live{background:var(--green-50);border-color:#CDE9DC}
+.banner.live p{color:#2A6650}
+.banner.live .bi{color:var(--green)}
+.banner.live b{color:#14523C}
+
+.pagehead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.pagehead .ph-l{min-width:0;flex:1}
+.h1{font-size:22px;font-weight:800;letter-spacing:-0.045em;line-height:1.25}
+.h1sub{font-size:12.5px;font-weight:500;color:var(--muted);margin-top:5px}
+.ph-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
+.seg button{height:28px;padding:0 11px;border-radius:7px;font-size:11.5px;font-weight:700;color:var(--sub);white-space:nowrap}
+.seg button.on{background:var(--blue-50);color:var(--blue)}
+.seg button:hover{color:var(--blue)}
+.datepill{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border:1px solid var(--line);
+  border-radius:9px;background:#fff;font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap}
+.datepill svg{width:14px;height:14px;color:var(--muted)}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px 14px;min-width:0}
+.kpi .lab{font-size:12px;font-weight:600;color:var(--sub);display:flex;align-items:center;gap:6px}
+.kpi .lab svg{width:14px;height:14px;color:#9FB0C2}
+.kpi .val{font-size:26px;font-weight:800;letter-spacing:-0.05em;margin-top:7px;line-height:1.15;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi .val em{font-style:normal;font-size:14px;font-weight:700;margin-left:1px;letter-spacing:-0.02em}
+.kpi .val small{font-size:12px;font-weight:600;color:var(--muted);margin-left:4px;letter-spacing:-0.02em}
+.kpi .ft{font-size:11.5px;font-weight:500;color:var(--muted);margin-top:8px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.kpi .ft b{font-weight:700;color:var(--green)}
+.kpi .ft b.down{color:var(--red)}
+.kpi .sub{margin-top:10px}
+.kpi .sub .bar{height:5px;margin-top:6px}
+.kpi .sub .sl{display:flex;justify-content:space-between;font-size:10.5px;font-weight:600;color:var(--muted)}
+
+/* cards grid */
+.grid{display:grid;gap:12px}
+.g-chart{grid-template-columns:minmax(0,1.62fr) minmax(0,1fr)}
+.g-half{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g-2-1{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px 18px;min-width:0;display:flex;flex-direction:column}
+.chead{display:flex;align-items:flex-start;gap:10px;margin-bottom:4px}
+.chead .cl{min-width:0;flex:1}
+.ct{font-size:13.5px;font-weight:800;letter-spacing:-0.03em;display:flex;align-items:center;gap:7px}
+.ct .badge{font-size:10.5px;font-weight:800;color:var(--blue);background:var(--blue-50);border-radius:999px;padding:2px 7px}
+.cm{font-size:11.5px;font-weight:500;color:var(--muted);margin-top:2px}
+.link{font-size:11.5px;font-weight:700;color:var(--blue);display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.link:hover{text-decoration:underline;text-underline-offset:2px}
+
+/* chart */
+.chart-wrap{margin-top:12px;position:relative;width:100%}
+.chart-wrap svg{display:block;width:100%}
+.cbar{transition:opacity .12s}
+.cbar:hover{opacity:.82}
+.legend{display:flex;gap:14px;align-items:center;margin-left:auto;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--sub)}
+.legend i{width:9px;height:9px;border-radius:3px;background:var(--blue);display:block}
+.legend i.line{width:14px;height:0;border-top:2px dashed #9FB0C2;border-radius:0;background:none}
+.chart-tip{position:absolute;z-index:5;pointer-events:none;background:var(--navy);color:#fff;border-radius:8px;
+  padding:7px 9px;font-size:11px;font-weight:600;line-height:1.45;white-space:nowrap;opacity:0;transition:opacity .1s;
+  transform:translate(-50%,-100%)}
+.chart-tip b{font-weight:800;font-size:12px;display:block;font-variant-numeric:tabular-nums}
+.chart-tip.on{opacity:1}
+.chart-foot{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;padding-top:11px;border-top:1px solid var(--line-2)}
+.chart-foot div{font-size:11px;color:var(--muted);font-weight:500}
+.chart-foot b{display:block;font-size:12.5px;font-weight:800;color:var(--ink);margin-top:2px;font-variant-numeric:tabular-nums}
+
+/* alerts */
+.alerts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.alert{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;border:1px solid var(--line);
+  border-left:3px solid var(--blue-line);border-radius:10px;padding:10px 11px;background:#fff}
+.alert.urgent{border-left-color:var(--red)}
+.alert.warn{border-left-color:#E0A13A}
+.alert.info{border-left-color:var(--blue-line)}
+.alert .at{font-size:12px;font-weight:800;display:flex;align-items:center;gap:6px;letter-spacing:-0.02em}
+.alert .at .sev{font-size:9.5px;font-weight:800;border-radius:999px;padding:1px 6px;letter-spacing:0}
+.alert.urgent .sev{background:var(--red-50);color:var(--red)}
+.alert.warn .sev{background:var(--amber-50);color:var(--amber)}
+.alert.info .sev{background:var(--blue-50);color:var(--blue)}
+.alert .ad{font-size:11.5px;font-weight:500;color:var(--sub);margin-top:3px;line-height:1.5}
+.alert .am{font-size:10.5px;font-weight:500;color:#A3B0C0;margin-top:4px}
+.alert .x{align-self:start;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:#A3B0C0}
+.alert .x:hover{background:var(--line-2);color:var(--sub)}
+.alert .x svg{width:12px;height:12px}
+
+/* list rows */
+.lhead,.lrow{display:grid;align-items:center;gap:10px;padding:10px 4px}
+.lhead{font-size:10.5px;font-weight:700;color:#9AA9BA;border-bottom:1px solid var(--line);padding-bottom:8px;margin-top:12px;letter-spacing:0}
+.lrow{border-bottom:1px solid var(--line-2);font-size:12.5px}
+.lrow:last-child{border-bottom:0}
+.lrow:hover{background:#FBFDFF}
+.l-bk{grid-template-columns:minmax(0,1.5fr) 104px 92px 96px 74px}
+.l-amt{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.l-main{min-width:0}
+.l-main b{font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l-main span{display:block;font-size:11px;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.l-dt{font-size:11.5px;font-weight:600;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
+.l-meta{display:none}
+.tag{display:inline-flex;align-items:center;justify-content:center;height:22px;padding:0 8px;border-radius:6px;
+  font-size:10.5px;font-weight:800;white-space:nowrap}
+.tag.done{background:var(--green-50);color:var(--green)}
+.tag.wait{background:var(--amber-50);color:var(--amber)}
+.tag.cancel{background:#F1F3F6;color:#71808F}
+.tag.book{background:var(--blue-50);color:var(--blue)}
+.empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:34px 16px;text-align:center}
+.empty .ei{width:34px;height:34px;border-radius:50%;background:var(--blue-50);display:grid;place-items:center;color:var(--blue)}
+.empty p{font-size:12.5px;font-weight:600;color:var(--sub)}
+.empty span{font-size:11.5px;font-weight:500;color:var(--muted);max-width:340px;line-height:1.55}
+.empty .btn{margin-top:4px}
+
+/* staff */
+.staffrows{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+.srow{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center}
+.sav{width:32px;height:32px;border-radius:50%;background:var(--blue-50);color:var(--blue);font-size:11px;font-weight:800;display:grid;place-items:center}
+.sname{font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:6px}
+.sname i{font-style:normal;font-size:10.5px;font-weight:600;color:var(--muted)}
+.sbar{height:5px;border-radius:999px;background:#EDF2F7;margin-top:6px;overflow:hidden}
+.sbar i{display:block;height:100%;background:var(--blue);border-radius:999px}
+.samt{text-align:right;font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.samt span{display:block;font-size:10.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.staffcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.scard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px}
+.scard .sh{display:flex;align-items:center;gap:9px}
+.scard .sn{font-size:13px;font-weight:800}
+.scard .sr{font-size:10.5px;font-weight:600;color:var(--muted);margin-top:1px}
+.scard .sv{font-size:21px;font-weight:800;letter-spacing:-0.045em;margin-top:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scard .sv small{font-size:11.5px;font-weight:600;color:var(--muted);margin-left:3px;letter-spacing:-0.02em}
+.scard .smeta{display:flex;justify-content:space-between;font-size:10.5px;font-weight:600;color:var(--muted);margin-top:9px}
+
+/* reviews */
+.rkpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.rkpi .card{padding:14px 16px}
+.rkpi .lab{font-size:11.5px;font-weight:600;color:var(--sub)}
+.rkpi .val{font-size:22px;font-weight:800;letter-spacing:-0.045em;margin-top:5px;font-variant-numeric:tabular-nums}
+.rkpi .val small{font-size:11.5px;font-weight:600;color:var(--muted);margin-left:3px}
+.stars{display:inline-flex;gap:2px;vertical-align:-1px}
+.stars svg{width:12px;height:12px}
+.stars .on{color:#E9A329}
+.stars .off{color:#DEE5EC}
+.reviews{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.rev{border:1px solid var(--line);border-radius:11px;padding:13px 15px}
+.rev .rh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rev .chn{font-size:10px;font-weight:800;color:var(--blue);background:var(--blue-50);border-radius:5px;padding:2px 7px;letter-spacing:0}
+.rev .who{font-size:12px;font-weight:700}
+.rev .when{font-size:11px;font-weight:500;color:var(--muted);margin-left:auto;white-space:nowrap}
+.rev .body{font-size:12.5px;font-weight:500;color:#334255;margin-top:8px;line-height:1.6}
+.rev .foot{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:9px;border-top:1px solid var(--line-2);flex-wrap:wrap}
+.rev .foot .st{font-size:10.5px;font-weight:800}
+.rev .foot .st.no{color:var(--red)}
+.rev .foot .st.yes{color:var(--green)}
+.rev .foot .btn{margin-left:auto}
+.rev .reply{display:none;margin-top:9px;background:#F8FBFE;border:1px solid var(--blue-line);border-radius:9px;padding:10px 12px;
+  font-size:11.5px;font-weight:500;color:#3D5F7E;line-height:1.6;white-space:pre-wrap}
+.rev .reply.on{display:block}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:18px}
+.modal.on{display:flex}
+.modal .bd{position:absolute;inset:0;background:rgba(12,30,48,.42)}
+.sheet{position:relative;background:#fff;border-radius:16px;width:100%;max-width:560px;max-height:calc(100vh - 36px);
+  overflow:auto;padding:20px 22px 22px;box-shadow:0 18px 50px rgba(9,32,56,.18)}
+.sheet .xh{display:flex;align-items:flex-start;gap:10px;margin-bottom:6px}
+.sheet h2{font-size:17px;font-weight:800;letter-spacing:-0.04em}
+.sheet .sub{font-size:12px;font-weight:500;color:var(--muted);margin-top:3px;line-height:1.55}
+.sheet .close{margin-left:auto;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--muted)}
+.sheet .close:hover{background:var(--line-2);color:var(--ink)}
+.field{margin-top:14px}
+.field label{display:block;font-size:11.5px;font-weight:700;color:var(--sub);margin-bottom:6px}
+.field input[type=url],.field input[type=text],.field select,.field textarea{width:100%;border:1px solid var(--line);
+  border-radius:9px;background:#fff;padding:0 11px;height:38px;font-size:12.5px;font-weight:500}
+.field textarea{height:96px;padding:9px 11px;resize:vertical;line-height:1.5;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);outline:none}
+.hint{font-size:11px;font-weight:500;color:var(--muted);margin-top:6px;line-height:1.55}
+.hint b{color:var(--sub);font-weight:700}
+.steps{display:flex;flex-direction:column;gap:7px;margin-top:12px;background:#F8FBFE;border:1px solid var(--line-2);
+  border-radius:10px;padding:11px 13px}
+.steps li{list-style:none;font-size:11.5px;font-weight:500;color:var(--sub);line-height:1.55;display:flex;gap:7px}
+.steps li i{font-style:normal;width:16px;height:16px;border-radius:50%;background:var(--blue);color:#fff;
+  font-size:9.5px;font-weight:800;display:grid;place-items:center;flex:none;margin-top:2px}
+.steps code{background:#fff;border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:10.5px;font-family:ui-monospace,Menlo,monospace}
+.modal-actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.modal-actions .btn{flex:1;min-width:120px}
+.result{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:11px 13px;display:none}
+.result.on{display:block}
+.result .rt{font-size:11.5px;font-weight:800;margin-bottom:7px;display:flex;align-items:center;gap:6px}
+.result .rl{display:flex;flex-direction:column;gap:5px}
+.result .rr{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;color:var(--sub)}
+.result .rr .ok{color:var(--green)}
+.result .rr .no{color:var(--amber)}
+.result .rr em{font-style:normal;color:var(--muted);font-weight:500;margin-left:auto;font-size:10.5px;text-align:right}
+.result.err{border-color:#F3D2D2;background:var(--red-50)}
+.result.ok{border-color:#CDE9DC;background:var(--green-50)}
+.templates{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.templates button{font-size:11px;font-weight:700;color:var(--blue);border:1px solid var(--blue-line);background:#fff;
+  border-radius:7px;padding:5px 9px}
+.templates button:hover{background:var(--blue-50)}
+.privacy{display:flex;gap:7px;margin-top:14px;font-size:10.5px;font-weight:500;color:var(--muted);line-height:1.55}
+.privacy svg{width:13px;height:13px;flex:none;margin-top:2px;color:#9FB0C2}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);background:var(--navy);color:#fff;
+  border-radius:10px;padding:10px 15px;font-size:12px;font-weight:600;opacity:0;pointer-events:none;
+  transition:opacity .18s,transform .18s;z-index:80;max-width:calc(100vw - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ================= responsive ================= */
+@media (max-width:1180px){
+  .staffcards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:1080px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:relative;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;
+    padding:10px 14px 9px;border-right:0;border-bottom:1px solid var(--line)}
+  .brand{padding:0;flex:1 0 auto}
+  .navlabel,.side-foot{display:none}
+  .nav{order:3;width:100%;flex-direction:row;gap:4px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+  .nav::-webkit-scrollbar{display:none}
+  .item{width:auto;height:34px;padding:0 12px;white-space:nowrap;font-size:12.5px;flex:none}
+  .item .count{margin-left:2px}
+  .top{position:sticky;top:0;height:58px;padding:0 16px}
+  .content{padding:16px 16px 48px}
+  .pill-status.hide-sm{display:none}
+  .crumb{display:none}
+  .top .top-left{display:none}
+  .g-chart,.g-2-1,.g-half{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:860px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rkpi{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .h1{font-size:19px}
+  .kpi .val{font-size:22px}
+  .kpi .val em{font-size:12.5px}
+}
+@media (max-width:640px){
+  .content{padding:14px 13px 44px}
+  .card{padding:14px 14px 16px;border-radius:12px}
+  .banner{padding:11px 12px}
+  .banner p{font-size:11.5px}
+  .lhead{display:none}
+  .lrow{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:11px 2px;align-items:start}
+  .lrow .l-dt{display:none}
+  .lrow .l-amt{grid-column:2;grid-row:1;font-size:13px}
+  .lrow .l-main{grid-column:1;grid-row:1}
+  .lrow .l-tag{grid-column:1/span 2;grid-row:2;margin-top:5px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .lrow .l-meta{display:inline;font-size:10.5px;font-weight:500;color:var(--muted);white-space:nowrap}
+  .staffcards{grid-template-columns:minmax(0,1fr)}
+  .sheet{padding:17px 16px 18px;border-radius:14px}
+  .modal{padding:10px;align-items:flex-end}
+  .modal .sheet{max-height:calc(100vh - 20px)}
+  .chart-foot{gap:12px}
+  .top .btn span{display:none}
+  .top .btn{padding:0;width:36px}
+  .seg button{padding:0 9px}
+}
+@media (max-width:560px){
+  .nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;overflow:visible;padding-bottom:0}
+  .item{position:relative;flex-direction:column;gap:3px;height:54px;padding:0;font-size:10.5px;justify-content:center;letter-spacing:-0.03em}
+  .item .ic{width:18px;height:18px}
+  .item .count{position:absolute;top:4px;right:6px;margin:0;font-size:9.5px;padding:0 4px;line-height:1.5}
+  .pagehead .datepill.hide-sm{display:none}
+  .h1{font-size:18px}
+}
+@media (max-width:380px){
+  .kpi .val{font-size:20px}
+  .rkpi .val{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ sidebar ============ -->
+  <aside class="side">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <path d="M5 19V13M10 19V7M15 19v-5M20 19V9"/>
+        </svg>
+      </div>
+      <div>
+        <div class="bname" id="brandName">스튜디오 플로우</div>
+        <div class="bsub" id="brandSub">분당점 · 필라테스 · 요가</div>
+      </div>
+    </div>
+
+    <div class="navlabel">대시보드</div>
+    <nav class="nav" id="nav" aria-label="대시보드 메뉴">
+      <button class="item on" data-view="overview">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/></svg>
+        개요
+      </button>
+      <button class="item" data-view="sales">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"/><path d="M8 15l3.5-4 3 2.5L20 7"/></svg>
+        매출
+      </button>
+      <button class="item" data-view="bookings">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
+        예약·결제
+        <span class="count" id="navPending">0</span>
+      </button>
+      <button class="item" data-view="staff">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19c0-3.2 2.7-5 6-5s6 1.8 6 5"/><path d="M16.5 6.5a3 3 0 0 1 0 5.6M18 19c0-2.2-.7-3.7-2-4.6"/></svg>
+        담당자
+      </button>
+      <button class="item" data-view="reviews">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l2.3 4.8 5.2.7-3.8 3.6.9 5.2L12 15.9 7.4 18.3l.9-5.2L4.5 9.5l5.2-.7z"/></svg>
+        리뷰
+        <span class="count" id="navReviews">0</span>
+      </button>
+    </nav>
+
+    <div class="side-foot">
+      <div class="goalcard">
+        <div class="t">이번 달 목표 달성</div>
+        <div class="v" id="goalPct">40.1<span>%</span></div>
+        <div class="bar"><i id="goalBar" style="width:40.1%"></i></div>
+        <div class="m" id="goalMeta">12,840,000 / 32,000,000원</div>
+      </div>
+      <div class="sync-card">
+        <div class="st">
+          <span class="dot" style="width:6px;height:6px;border-radius:50%;background:currentColor;display:block"></span>
+          <span id="sideSyncTitle">샘플 매장 데이터</span>
+        </div>
+        <div class="sd" id="sideSyncDesc">예시 화면입니다. 내 구글시트를 연결하면 우리 매장 숫자로 바뀝니다.</div>
+        <button type="button" data-open-sheet>구글시트 연결하기</button>
+      </div>
+      <div class="side-user">
+        <div class="avatar">김하</div>
+        <div>
+          <div class="uname">김하늘</div>
+          <div class="urole">원장 · 관리자</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ main ============ -->
+  <div class="main">
+    <header class="top">
+      <div class="top-left">
+        <div class="crumb"><b id="crumbStore">스튜디오 플로우</b> · <span id="crumbView">개요</span></div>
+      </div>
+      <div class="top-right">
+        <div class="pill-status sample" id="syncPill"><span class="dot"></span><span id="syncPillText">샘플 데이터</span></div>
+        <button class="icon-btn" id="syncBtn" title="시트 다시 읽기" aria-label="시트 다시 읽기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 5v6h-6"/></svg>
+        </button>
+        <button class="btn primary" data-open-sheet aria-label="내 구글시트 연결" title="내 구글시트 연결">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l2.5-2.5a5 5 0 0 0-7-7L11 5"/><path d="M14 11a5 5 0 0 0-7 0L4.5 13.5a5 5 0 0 0 7 7L13 19"/></svg>
+          <span>내 구글시트 연결</span>
+        </button>
+        <div class="avatar" title="김하늘 원장">김하</div>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <div class="banner" id="banner">
+        <svg class="bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+        <p id="bannerText"><b>샘플 매장 데이터</b>로 만든 예시 화면입니다. 실제 매장 정보는 들어 있지 않습니다. <button type="button" data-open-sheet>내 구글시트 URL을 연결</button>하면 아래 숫자가 우리 매장 데이터로 바뀝니다.</p>
+      </div>
+
+      <!-- ---------- 개요 ---------- -->
+      <section class="view on" id="view-overview">
+        <div class="pagehead">
+          <div class="ph-l">
+            <h1 class="h1" id="ovTitle">이번 달 운영 현황</h1>
+            <p class="h1sub" id="ovSub">2026년 12월 1일 ~ 12월 13일 · 13일 경과</p>
+          </div>
+          <div class="ph-r">
+            <span class="datepill hide-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
+              <span id="ovPeriod">2026.12.01 – 12.13</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="kpis" id="kpis"></div>
+
+        <div class="grid g-chart">
+          <div class="card">
+            <div class="chead">
+              <div class="cl">
+                <div class="ct">일별 매출 <span class="badge" id="chartDays">13일</span></div>
+                <div class="cm" id="chartSub">일 계획선(1,032,258원)과 비교한 하루 매출입니다.</div>
+              </div>
+              <div class="legend"><span><i></i>매출</span><span id="ovPlanLegend"><i class="line"></i>일 계획</span></div>
+            </div>
+            <div class="chart-wrap" id="ovChartWrap"><div class="chart-tip" id="ovTip"></div></div>
+            <div class="chart-foot" id="ovChartFoot"></div>
+          </div>
+
+          <div class="card">
+            <div class="chead">
+              <div class="cl">
+                <div class="ct">확인 필요 <span class="badge" id="alertCount">4</span></div>
+                <div class="cm">자동 점검에서 찾은 항목입니다.</div>
+              </div>
+              <span class="link" style="color:var(--muted);cursor:default">우선순위 순</span>
+            </div>
+            <div class="alerts" id="alerts"></div>
+          </div>
+        </div>
+
+        <div class="grid g-2-1" style="margin-top:12px">
+          <div class="card">
+            <div class="chead">
+              <div class="cl">
+                <div class="ct">최근 예약·결제</div>
+                <div class="cm">최근 등록 순 · 금액은 결제 금액 기준</div>
+              </div>
+              <button class="link" data-goto="bookings">전체 보기</button>
+            </div>
+            <div id="ovBookings"></div>
+          </div>
+          <div class="card">
+            <div class="chead">
+              <div class="cl">
+                <div class="ct">담당자 실적</div>
+                <div class="cm">이번 달 누적</div>
+              </div>
+              <button class="link" data-goto="staff">전체 보기</button>
+            </div>
+            <div class="staffrows" id="ovStaff"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- 매출 ---------- -->
+      <section class="view" id="view-sales">
+        <div class="pagehead">
+          <div class="ph-l">
+            <h1 class="h1">매출</h1>
+            <p class="h1sub" id="salesSub">일별 매출 추이와 목표 페이스</p>
+          </div>
+          <div class="ph-r">
+            <div class="seg" id="salesSeg">
+              <button data-days="7">7일</button>
+              <button data-days="0" class="on">전체</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpis" id="salesKpis"></div>
+
+        <div class="card" style="margin-bottom:12px">
+          <div class="chead">
+            <div class="cl">
+              <div class="ct">매출 추이</div>
+              <div class="cm" id="salesChartSub"></div>
+            </div>
+            <div class="legend"><span><i></i>매출</span><span id="salesPlanLegend"><i class="line"></i>일 계획</span></div>
+          </div>
+          <div class="chart-wrap" id="salesChartWrap"><div class="chart-tip" id="salesTip"></div></div>
+          <div class="chart-foot" id="salesChartFoot"></div>
+        </div>
+
+        <div class="card">
+          <div class="chead">
+            <div class="cl">
+              <div class="ct">일자별 상세</div>
+              <div class="cm">매출 · 예약 건수 · 일 계획 대비</div>
+            </div>
+          </div>
+          <div id="salesTable"></div>
+        </div>
+      </section>
+
+      <!-- ---------- 예약·결제 ---------- -->
+      <section class="view" id="view-bookings">
+        <div class="pagehead">
+          <div class="ph-l">
+            <h1 class="h1">예약·결제</h1>
+            <p class="h1sub" id="bkSub">최근 예약과 결제 상태를 한 번에 확인합니다.</p>
+          </div>
+          <div class="ph-r">
+            <div class="seg" id="bkSeg">
+              <button data-status="all" class="on">전체</button>
+              <button data-status="결제완료">결제완료</button>
+              <button data-status="결제대기">결제대기</button>
+              <button data-status="취소">취소</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpis" id="bkKpis"></div>
+
+        <div class="card">
+          <div class="chead">
+            <div class="cl">
+              <div class="ct">예약·결제 내역 <span class="badge" id="bkCount">0건</span></div>
+              <div class="cm">구글시트 연동 시 시트의 최근 내역이 그대로 표시됩니다.</div>
+            </div>
+            <div style="display:flex;gap:6px">
+              <input id="bkSearch" type="text" placeholder="회원·상품 검색" aria-label="회원 또는 상품 검색"
+                style="height:32px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:11.5px;width:150px;background:#fff">
+            </div>
+          </div>
+          <div id="bkList"></div>
+        </div>
+      </section>
+
+      <!-- ---------- 담당자 ---------- -->
+      <section class="view" id="view-staff">
+        <div class="pagehead">
+          <div class="ph-l">
+            <h1 class="h1">담당자 실적</h1>
+            <p class="h1sub" id="staffSub">이번 달 목표 대비 실적과 재등록률입니다.</p>
+          </div>
+          <div class="ph-r">
+            <span class="datepill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"/><path d="M8 15l3.5-4 3 2.5L20 7"/></svg>
+              <span id="staffGoalTotal">팀 목표 32,000,000원</span>
+            </span>
+          </div>
+        </div>
+        <div class="staffcards" id="staffCards"></div>
+        <div class="card">
+          <div class="chead">
+            <div class="cl">
+              <div class="ct">실적 요약</div>
+              <div class="cm">실적 합계는 이번 달 매출과 일치합니다.</div>
+            </div>
+          </div>
+          <div id="staffTable"></div>
+        </div>
+      </section>
+
+      <!-- ---------- 리뷰 ---------- -->
+      <section class="view" id="view-reviews">
+        <div class="pagehead">
+          <div class="ph-l">
+            <h1 class="h1">리뷰 관리</h1>
+            <p class="h1sub" id="rvSub">네이버·카카오·구글 리뷰를 모아 답변 여부를 관리합니다.</p>
+          </div>
+          <div class="ph-r">
+            <div class="seg" id="rvSeg">
+              <button data-rv="all" class="on">전체</button>
+              <button data-rv="no">미답변</button>
+              <button data-rv="low">3점 이하</button>
+            </div>
+          </div>
+        </div>
+        <div class="rkpi" id="rvKpis"></div>
+        <div class="card">
+          <div class="chead">
+            <div class="cl">
+              <div class="ct">최근 리뷰 <span class="badge" id="rvCount">6건</span></div>
+              <div class="cm">답변 초안을 복사해 각 채널에서 붙여넣을 수 있습니다. 이 화면에서 외부로 전송되지 않습니다.</div>
+            </div>
+          </div>
+          <div class="reviews" id="rvList"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ============ 구글시트 연동 모달 ============ -->
+<div class="modal" id="sheetModal" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="bd" data-close-sheet></div>
+  <div class="sheet">
+    <div class="xh">
+      <div>
+        <h2 id="sheetTitle">내 구글시트 연결</h2>
+        <p class="sub">시트 주소만 넣으면 이 화면이 우리 매장 데이터로 바뀝니다. 순서가 달라도 열 이름을 보고 자동으로 찾습니다.</p>
+      </div>
+      <button class="close" data-close-sheet aria-label="닫기">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="field">
+      <label for="sheetUrl">구글시트 주소</label>
+      <input id="sheetUrl" type="url" inputmode="url" placeholder="https://docs.google.com/spreadsheets/d/..." autocomplete="off" spellcheck="false">
+      <p class="hint">공유 설정이 <b>링크가 있는 사람 누구나 · 뷰어</b>인 시트만 읽을 수 있습니다.</p>
+    </div>
+
+    <div class="field">
+      <label for="sheetTarget">이번 달 목표 매출 (선택)</label>
+      <input id="sheetTarget" type="text" inputmode="numeric" placeholder="예: 32000000" autocomplete="off">
+      <p class="hint">넣으면 목표 달성률과 페이스가 계산됩니다. 담당자 탭의 목표 합계가 있으면 그 값을 먼저 사용합니다.</p>
+    </div>
+
+    <ul class="steps">
+      <li><i>1</i><span>시트에서 <code>공유</code> → <code>링크가 있는 사람 누구나</code>를 <b>뷰어</b>로 설정합니다.</span></li>
+      <li><i>2</i><span>탭 이름을 <code>일별매출</code> <code>예약</code> <code>담당자</code> <code>리뷰</code>로 두면 자동으로 찾습니다. 없는 탭은 화면에서 비워 둡니다.</span></li>
+      <li><i>3</i><span>첫 줄은 열 이름입니다. 예: <code>날짜</code> <code>매출</code> <code>예약건수</code></span></li>
+    </ul>
+
+    <div class="modal-actions">
+      <button class="btn primary" id="connectBtn" type="button">연결하고 불러오기</button>
+      <button class="btn" type="button" id="disconnectBtn">샘플로 되돌리기</button>
+    </div>
+
+    <div class="result" id="connectResult" aria-live="polite"></div>
+
+    <div class="field">
+      <label for="csvPaste">CSV 붙여넣기로 연결 (선택)</label>
+      <textarea id="csvPaste" placeholder="시트에서 복사한 표를 그대로 붙여넣으세요. 첫 줄은 열 이름이어야 합니다."></textarea>
+      <div style="display:flex;gap:6px;margin-top:7px;flex-wrap:wrap">
+        <select id="pasteType" style="max-width:170px;height:32px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font-size:11.5px;background:#fff">
+          <option value="daily">일별매출</option>
+          <option value="bookings">예약</option>
+          <option value="staff">담당자</option>
+          <option value="reviews">리뷰</option>
+        </select>
+        <button class="btn sm" type="button" id="pasteBtn">이 표 적용</button>
+      </div>
+      <p class="hint">시트를 공개할 수 없을 때 쓸 수 있습니다. 붙여넣은 값은 브라우저 밖으로 나가지 않습니다.</p>
+    </div>
+
+    <div class="field">
+      <label>시트 템플릿</label>
+      <div class="templates">
+        <button type="button" data-tpl="daily">일별매출.csv</button>
+        <button type="button" data-tpl="bookings">예약.csv</button>
+        <button type="button" data-tpl="staff">담당자.csv</button>
+        <button type="button" data-tpl="reviews">리뷰.csv</button>
+      </div>
+      <p class="hint">내려받은 파일을 구글시트 <b>파일 → 가져오기</b>로 올리면 탭 구성이 그대로 만들어집니다.</p>
+    </div>
+
+    <div class="privacy">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      <span>시트는 이 브라우저에서만 읽고, 서버로 보내거나 따로 저장하지 않습니다. 입력한 주소는 이 브라우저(localStorage)에만 남고 <b>샘플로 되돌리기</b>로 지울 수 있습니다.</span>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================================================
+   0. 유틸
+   ========================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const num = (v) => Number(v) || 0;
+const fmt = (n) => Math.round(num(n)).toLocaleString('ko-KR');
+const won = (n) => fmt(n) + '원';
+const sum = (arr) => arr.reduce((a, b) => a + num(b), 0);
+const pct = (a, b) => (num(b) ? num(a) / num(b) * 100 : 0);
+const round1 = (n) => Math.round(num(n) * 10) / 10;
+const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+const avg = (arr) => (arr.length ? sum(arr) / arr.length : 0);
+
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('on'), 2400);
+}
+
+/* =========================================================
+   1. 샘플 데이터 (가상 매장 '스튜디오 플로우')
+   ========================================================= */
+const SAMPLE = {
+  source: 'sample',
+  meta: {
+    store: '스튜디오 플로우', branch: '분당점', category: '필라테스 · 요가',
+    month: '2026년 12월', period: '2026년 12월 1일 ~ 12월 13일',
+    daysElapsed: 13, daysTotal: 31, target: 32000000,
+    revenueDelta: 8.2, bookingsPrev: 316, repeatRate: 62.4, repeatDelta: 3.1,
+    rating: 4.9, reviewTotal: 87
+  },
+  daily: [
+    { date: '2026-12-01', revenue: 980000, bookings: 24 },
+    { date: '2026-12-02', revenue: 940000, bookings: 26 },
+    { date: '2026-12-03', revenue: 1260000, bookings: 31 },
+    { date: '2026-12-04', revenue: 830000, bookings: 19 },
+    { date: '2026-12-05', revenue: 1090000, bookings: 27 },
+    { date: '2026-12-06', revenue: 1020000, bookings: 33 },
+    { date: '2026-12-07', revenue: 720000, bookings: 14 },
+    { date: '2026-12-08', revenue: 1010000, bookings: 25 },
+    { date: '2026-12-09', revenue: 1150000, bookings: 29 },
+    { date: '2026-12-10', revenue: 880000, bookings: 21 },
+    { date: '2026-12-11', revenue: 900000, bookings: 18 },
+    { date: '2026-12-12', revenue: 1240000, bookings: 38 },
+    { date: '2026-12-13', revenue: 820000, bookings: 37 }
+  ],
+  alerts: [
+    { level: 'urgent', title: '정산 누락 의심 2건', desc: '12/12 카드 결제 380,000원이 매출 시트에 반영되지 않았습니다.', time: '오늘 09:12' },
+    { level: 'warn', title: '미답변 리뷰 4건', desc: '3점 이하 리뷰 2건이 포함되어 있습니다. 24시간 안에 답변하는 것을 권장합니다.', time: '2시간 전' },
+    { level: 'warn', title: '재등록 만기 임박 7명', desc: '이번 주 만기 회원 7명 · 예상 매출 1,260,000원.', time: '어제 18:40' },
+    { level: 'info', title: '목표 페이스 4.3% 부족', desc: '잔여 18일 일목표는 1,064,444원입니다.', time: '어제 07:00' }
+  ],
+  bookings: [
+    { when: '12/13 (일) 11:00', name: '김○○', item: '개인 레슨 10회', staff: '박지원', amount: 620000, method: '카드', status: '결제완료' },
+    { when: '12/13 (일) 09:30', name: '이○○', item: '그룹 필라테스 20회', staff: '이도현', amount: 440000, method: '카드', status: '결제완료' },
+    { when: '12/12 (토) 19:00', name: '박○○', item: '체험 1회', staff: '최유진', amount: 30000, method: '현장결제', status: '결제완료' },
+    { when: '12/12 (토) 18:00', name: '최○○', item: '개인 레슨 5회', staff: '박지원', amount: 350000, method: '카드', status: '결제대기' },
+    { when: '12/12 (토) 14:20', name: '정○○', item: '그룹 요가 10회', staff: '한지민', amount: 280000, method: '카드', status: '결제완료' },
+    { when: '12/12 (토) 10:10', name: '강○○', item: '그룹 필라테스 10회', staff: '이도현', amount: 330000, method: '카드', status: '취소' },
+    { when: '12/11 (금) 20:30', name: '윤○○', item: '개인 레슨 10회', staff: '박지원', amount: 620000, method: '계좌이체', status: '결제완료' },
+    { when: '12/11 (금) 19:10', name: '장○○', item: '그룹 요가 20회', staff: '한지민', amount: 520000, method: '카드', status: '결제완료' },
+    { when: '12/11 (금) 12:00', name: '서○○', item: '체험 1회', staff: '최유진', amount: 30000, method: '현장결제', status: '결제완료' },
+    { when: '12/10 (목) 21:00', name: '임○○', item: '그룹 필라테스 10회', staff: '이도현', amount: 330000, method: '카드', status: '결제완료' },
+    { when: '12/10 (목) 10:00', name: '오○○', item: '개인 레슨 5회', staff: '박지원', amount: 350000, method: '카드', status: '예약확정' },
+    { when: '12/09 (수) 18:40', name: '신○○', item: '그룹 요가 10회', staff: '한지민', amount: 280000, method: '카드', status: '결제완료' }
+  ],
+  staff: [
+    { name: '박지원', role: '원장 · 개인 레슨', target: 12000000, amount: 5180000, count: 38, repeat: 71 },
+    { name: '이도현', role: '필라테스 강사', target: 9000000, amount: 3940000, count: 31, repeat: 64 },
+    { name: '최유진', role: '상담 실장', target: 7000000, amount: 2460000, count: 22, repeat: 58 },
+    { name: '한지민', role: '요가 트레이너', target: 4000000, amount: 1260000, count: 12, repeat: 49 }
+  ],
+  reviews: [
+    { when: '2026-12-12', ch: '네이버', who: '김○○', rating: 5, text: '시설이 깨끗하고 강사님이 자세를 꼼꼼하게 봐 주세요. 초보자도 부담 없이 다닐 수 있습니다.', replied: true },
+    { when: '2026-12-11', ch: '카카오', who: '이○○', rating: 4, text: '수업 시간이 다양해서 좋아요. 탈의실이 조금 좁은 것만 빼면 만족합니다.', replied: false },
+    { when: '2026-12-10', ch: '구글', who: '박○○', rating: 3, text: '주차 공간이 부족해서 저녁 시간에는 대기해야 했어요.', replied: false },
+    { when: '2026-12-09', ch: '네이버', who: '최○○', rating: 5, text: '상담이 친절했고 제 몸 상태에 맞는 수업을 추천해 주셨습니다.', replied: true },
+    { when: '2026-12-08', ch: '카카오', who: '정○○', rating: 2, text: '예약한 수업 시작 시간이 자주 밀려서 아쉬웠습니다.', replied: false },
+    { when: '2026-12-07', ch: '구글', who: '한○○', rating: 5, text: '선생님들이 모두 친절하고 운동 효과도 확실합니다.', replied: false }
+  ]
+};
+
+/* 데모용 시트 템플릿 (CSV 다운로드) */
+const TEMPLATES = {
+  daily: { name: '일별매출.csv', rows: [['날짜', '매출', '예약건수'], ['2026-12-01', '980000', '24'], ['2026-12-02', '940000', '26']] },
+  bookings: { name: '예약.csv', rows: [['일시', '회원', '상품', '담당', '금액', '결제수단', '상태'], ['12/13 11:00', '김○○', '개인 레슨 10회', '박지원', '620000', '카드', '결제완료']] },
+  staff: { name: '담당자.csv', rows: [['담당자', '직무', '목표', '실적', '건수', '재등록률'], ['박지원', '원장 · 개인 레슨', '12000000', '5180000', '38', '71']] },
+  reviews: { name: '리뷰.csv', rows: [['날짜', '채널', '작성자', '별점', '내용', '답변여부'], ['2026-12-12', '네이버', '김○○', '5', '시설이 깨끗하고 좋아요.', 'Y']] }
+};
+
+/* =========================================================
+   2. 상태
+   ========================================================= */
+const STORAGE_KEY = 'flow_dashboard_sheet_v1';
+const state = {
+  data: JSON.parse(JSON.stringify(SAMPLE)),
+  view: 'overview',
+  salesDays: 0,
+  bkStatus: 'all',
+  bkQuery: '',
+  rvFilter: 'all',
+  config: null,          // {mode:'sheet'|'csv', url, id, gid}
+  linkedAt: null,
+  sections: null         // 연동 시 구간별 결과
+};
+
+/* =========================================================
+   3. 파생 계산
+   ========================================================= */
+function derive(d) {
+  const daily = d.daily || [];
+  const revenue = sum(daily.map(x => x.revenue));
+  const bookingsN = sum(daily.map(x => x.bookings));
+  const days = daily.length;
+  const meta = d.meta || {};
+  const target = num(meta.target);
+  const daysTotal = num(meta.daysTotal) || 31;
+  const daysElapsed = num(meta.daysElapsed) || days;
+  const planPerDay = target && daysTotal ? target / daysTotal : 0;
+  const best = daily.reduce((a, b) => (!a || b.revenue > a.revenue ? b : a), null);
+  const worst = daily.reduce((a, b) => (!a || b.revenue < a.revenue ? b : a), null);
+  const paid = (d.bookings || []).filter(b => b.status === '결제완료');
+  const waiting = (d.bookings || []).filter(b => b.status === '결제대기' || b.status === '예약확정');
+  const unreplied = (d.reviews || []).filter(r => !r.replied);
+  const lowRated = (d.reviews || []).filter(r => num(r.rating) > 0 && num(r.rating) <= 3);
+  const ratings = (d.reviews || []).filter(r => num(r.rating) > 0).map(r => num(r.rating));
+  const staffTotal = sum((d.staff || []).map(s => s.amount));
+  const remain = Math.max(0, target - revenue);
+  const remainDays = Math.max(1, daysTotal - daysElapsed);
+  return {
+    daily, revenue, bookingsN, days, target, daysTotal, daysElapsed, planPerDay,
+    best, worst, paid, waiting, unreplied, lowRated,
+    avgDay: days ? revenue / days : 0,
+    achieve: pct(revenue, target),
+    pace: pct(revenue, target * daysElapsed / (daysTotal || 1)),
+    remain, remainDays,
+    dailyNeed: remain / remainDays,
+    staffTotal,
+    paidAmount: sum(paid.map(b => b.amount)),
+    rating: meta.rating || (ratings.length ? round1(avg(ratings)) : 0),
+    reviewTotal: num(meta.reviewTotal) || (d.reviews || []).length,
+    replyRate: d.reviews && d.reviews.length ? pct(d.reviews.filter(r => r.replied).length, d.reviews.length) : 0
+  };
+}
+
+/* =========================================================
+   4. 포맷 헬퍼
+   ========================================================= */
+const dowKo = ['일', '월', '화', '수', '목', '금', '토'];
+function parseDate(s) {
+  const t = String(s || '').trim();
+  let m = t.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+  if (m) return { y: +m[1], mo: +m[2], d: +m[3] };
+  m = t.match(/^(\d{1,2})[-./](\d{1,2})/);
+  if (m) return { y: 0, mo: +m[1], d: +m[2] };
+  return null;
+}
+function dateLabel(s) { const p = parseDate(s); return p ? p.mo + '/' + p.d : String(s || ''); }
+function dowLabel(s) { const p = parseDate(s); if (!p) return ''; const y = p.y || 2026; const dt = new Date(y, p.mo - 1, p.d); return dowKo[dt.getDay()]; }
+function fmtK(v) {
+  if (v >= 100000000) return round1(v / 100000000) + '억';
+  if (v >= 10000) { const n = v / 10000; return (n % 1 === 0 ? n : round1(n)) + '만'; }
+  return fmt(v);
+}
+function stars(r) {
+  const n = clamp(Math.round(num(r)), 0, 5);
+  let out = '<span class="stars" aria-label="별점 ' + n + '점">';
+  for (let i = 1; i <= 5; i++) {
+    out += '<svg class="' + (i <= n ? 'on' : 'off') + '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.8 1-5.9L3.5 9.8l5.9-.8z"/></svg>';
+  }
+  return out + '</span>';
+}
+function statusTag(s) {
+  const cls = s === '결제완료' ? 'done' : s === '취소' ? 'cancel' : s === '결제대기' ? 'wait' : 'book';
+  return '<span class="tag ' + cls + '">' + esc(s || '-') + '</span>';
+}
+
+/* =========================================================
+   5. 차트 (SVG)
+   ========================================================= */
+function niceMax(v) {
+  if (v <= 0) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  const n = v / p;
+  const m = n <= 1 ? 1 : n <= 1.5 ? 1.5 : n <= 2 ? 2 : n <= 3 ? 3 : n <= 4 ? 4 : n <= 5 ? 5 : n <= 8 ? 8 : 10;
+  return m * p;
+}
+
+function drawChart(wrapId, tipId, series, opts) {
+  const wrap = document.getElementById(wrapId);
+  if (!wrap) return;
+  if (!series.length) {
+    wrap.innerHTML = '<div class="empty"><p>표시할 매출 데이터가 없습니다.</p><span>구글시트의 일별매출 탭에 날짜와 매출 열이 있는지 확인해 주세요.</span></div>';
+    return;
+  }
+  const W = Math.max(280, wrap.clientWidth || 600);
+  const H = opts.height || 236;
+  const padL = 46, padR = 8, padT = 14, padB = 24;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const plan = num(opts.plan);
+  const maxRaw = Math.max(Math.max(...series.map(s => s.revenue)), plan);
+  const maxV = niceMax(maxRaw * 1.12);
+  const n = series.length;
+  const gap = clamp(plotW / n * 0.26, 3, 13);
+  const bw = Math.max(3, (plotW - gap * (n - 1)) / n);
+  const y = (v) => padT + plotH - (v / maxV) * plotH;
+
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" role="img" aria-label="일별 매출 막대 차트">';
+  // grid
+  const ticks = 4;
+  for (let i = 0; i <= ticks; i++) {
+    const v = maxV * i / ticks;
+    const yy = y(v);
+    s += '<line x1="' + padL + '" y1="' + yy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yy.toFixed(1) + '" stroke="' + (i === 0 ? '#E4EAF1' : '#EFF3F8') + '" stroke-width="1"/>';
+    s += '<text x="' + (padL - 8) + '" y="' + (yy + 3.5).toFixed(1) + '" text-anchor="end" font-size="10" font-weight="500" fill="#9AA9BA" style="font-variant-numeric:tabular-nums">' + fmtK(v) + '</text>';
+  }
+  // bars
+  series.forEach((d, i) => {
+    const x = padL + i * (bw + gap);
+    const h = Math.max(2, plotH - (y(d.revenue) - padT));
+    const yy = padT + plotH - h;
+    const over = plan && d.revenue >= plan;
+    s += '<rect class="cbar" data-i="' + i + '" x="' + x.toFixed(1) + '" y="' + yy.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="' + (bw > 8 ? 4 : 2) + '" fill="' + (over ? '#1261B0' : '#A8C8E6') + '"/>';
+  });
+  // plan line
+  if (plan) {
+    const yy = y(plan);
+    s += '<line x1="' + padL + '" y1="' + yy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yy.toFixed(1) + '" stroke="#7C8FA3" stroke-width="1.4" stroke-dasharray="5 4"/>';
+  }
+  // x labels
+  const step = Math.ceil(n / (W < 460 ? 5 : 9));
+  series.forEach((d, i) => {
+    if (i % step !== 0 && i !== n - 1) return;
+    const x = padL + i * (bw + gap) + bw / 2;
+    s += '<text x="' + x.toFixed(1) + '" y="' + (H - 7) + '" text-anchor="middle" font-size="10" font-weight="500" fill="#9AA9BA">' + esc(dateLabel(d.date)) + '</text>';
+  });
+  s += '</svg>';
+  // 툴팁 노드는 매번 다시 만든다(차트를 새로 그리면 이전 노드가 사라지므로)
+  wrap.innerHTML = '<div class="chart-tip" id="' + tipId + '"></div>' + s;
+  const tip = document.getElementById(tipId);
+
+  // hover
+  const bars = $$('.cbar', wrap);
+  const show = (bar) => {
+    const i = +bar.dataset.i;
+    const d = series[i];
+    const bx = +bar.getAttribute('x'), by = +bar.getAttribute('y');
+    const scale = wrap.clientWidth / W;
+    tip.innerHTML = '<b>' + won(d.revenue) + '</b>' + esc(dateLabel(d.date)) + ' (' + esc(dowLabel(d.date)) + ')' + (d.bookings ? ' · 예약 ' + fmt(d.bookings) + '건' : '');
+    tip.style.left = ((bx + (bw / 2)) * scale) + 'px';
+    tip.style.top = Math.max(30, by * scale - 6) + 'px';
+    tip.classList.add('on');
+  };
+  bars.forEach(b => {
+    b.style.cursor = 'pointer';
+    b.addEventListener('mouseenter', () => show(b));
+    b.addEventListener('mousemove', () => show(b));
+    b.addEventListener('mouseleave', () => tip.classList.remove('on'));
+    b.addEventListener('click', () => show(b));
+  });
+  wrap.addEventListener('mouseleave', () => tip.classList.remove('on'));
+}
+
+/* =========================================================
+   6. 렌더 — 공통
+   ========================================================= */
+function currentMeta() {
+  return state.data.meta || {};
+}
+
+function renderShell() {
+  const d = state.data, m = currentMeta(), dv = derive(d);
+  $('#brandName').textContent = m.store || '내 매장';
+  $('#brandSub').textContent = [m.branch, m.category].filter(Boolean).join(' · ') || '매장 운영 대시보드';
+  $('#crumbStore').textContent = m.store || '내 매장';
+  $('#ovPeriod').textContent = m.period || '';
+  $('#ovSub').textContent = m.period ? m.period + ' · ' + dv.daysElapsed + '일 경과' : '';
+  $('#goalPct').innerHTML = dv.target
+    ? round1(dv.achieve) + '<span>%</span>'
+    : '<span style="font-size:12px;font-weight:700;color:var(--muted)">목표 미설정</span>';
+  $('#goalBar').style.width = (dv.target ? clamp(dv.achieve, 0, 100) : 0) + '%';
+  $('#goalMeta').textContent = dv.target
+    ? fmt(dv.revenue) + ' / ' + fmt(dv.target) + '원'
+    : fmt(dv.revenue) + '원 누적 · 목표를 넣으면 달성률이 나옵니다';
+  $('#ovTitle').textContent = m.store ? m.store + ' 운영 현황' : '매장 운영 현황';
+  $('#staffGoalTotal').textContent = dv.target ? '팀 목표 ' + won(dv.target) : '팀 목표 미설정';
+  $('#banner').classList.toggle('live', state.data.source === 'sheet');
+  $('#navPending').textContent = dv.waiting.length;
+  $('#navPending').style.display = dv.waiting.length ? '' : 'none';
+  $('#navReviews').textContent = dv.unreplied.length;
+  $('#navReviews').style.display = dv.unreplied.length ? '' : 'none';
+
+  const pill = $('#syncPill'), pt = $('#syncPillText');
+  if (state.data.source === 'sheet') {
+    pill.className = 'pill-status live';
+    pt.textContent = '구글시트 연결됨 · ' + (state.linkedAt || '');
+    $('#sideSyncTitle').textContent = '구글시트 연결됨';
+    $('#sideSyncDesc').textContent = (state.linkedAt || '') + ' 동기화 · 새로고침하면 다시 읽습니다.';
+    $('#bannerText').innerHTML = '<b>내 시트 데이터</b>를 불러왔습니다. ' + esc(state.sheetNote || '') + ' 연결을 바꾸려면 <button type="button" data-open-sheet>시트 설정</button>을 열어 주세요.';
+  } else {
+    pill.className = 'pill-status sample';
+    pt.textContent = '샘플 데이터';
+    $('#sideSyncTitle').textContent = '샘플 매장 데이터';
+    $('#sideSyncDesc').textContent = '예시 화면입니다. 내 구글시트를 연결하면 우리 매장 숫자로 바뀝니다.';
+    $('#bannerText').innerHTML = '<b>샘플 매장 데이터</b>로 만든 예시 화면입니다. 실제 매장 정보는 들어 있지 않습니다. <button type="button" data-open-sheet>내 구글시트 URL을 연결</button>하면 아래 숫자가 우리 매장 데이터로 바뀝니다.';
+  }
+}
+
+/* =========================================================
+   7. 렌더 — 개요
+   ========================================================= */
+function renderKpis() {
+  const d = state.data, m = currentMeta(), dv = derive(d);
+  const hasDaily = dv.days > 0;
+  const revDelta = m.revenueDelta;
+  const bkDelta = m.bookingsPrev ? round1(pct(dv.bookingsN - m.bookingsPrev, m.bookingsPrev)) : null;
+
+  const kpi = (icon, label, val, foot, extra) => `
+    <div class="kpi">
+      <div class="lab">${icon}<span>${esc(label)}</span></div>
+      <div class="val">${val}</div>
+      <div class="ft">${foot}</div>
+      ${extra || ''}
+    </div>`;
+
+  const iRev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M17 7.5c0-2-2.2-3-5-3s-5 1-5 3 2.2 2.6 5 3.2 5 1.2 5 3.3-2.2 3-5 3-5-1-5-3"/></svg>';
+  const iBk = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>';
+  const iRe = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 5v6h-6"/></svg>';
+  const iSt = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l2.3 4.8 5.2.7-3.8 3.6.9 5.2L12 15.9 7.4 18.3l.9-5.2L4.5 9.5l5.2-.7z"/></svg>';
+
+  const revFoot = revDelta != null && isFinite(revDelta)
+    ? `<b class="${revDelta < 0 ? 'down' : ''}">${revDelta >= 0 ? '+' : ''}${revDelta}%</b> 전월 동기 대비`
+    : '<span>전월 비교 없음</span>';
+
+  $('#kpis').innerHTML = [
+    kpi(iRev, '이번 달 매출',
+      hasDaily ? fmt(dv.revenue) + '<em>원</em>' : '—',
+      revFoot,
+      `<div class="sub">
+         <div class="sl"><span>목표 ${dv.target ? fmt(dv.target) + '원' : '미설정'}</span><span>${dv.target ? round1(dv.achieve) + '%' : ''}</span></div>
+         <div class="bar"><i style="width:${clamp(dv.achieve, 0, 100)}%"></i></div>
+       </div>`),
+    kpi(iBk, '예약 건수',
+      hasDaily ? fmt(dv.bookingsN) + '<em>건</em>' : '—',
+      bkDelta != null ? `<b class="${bkDelta < 0 ? 'down' : ''}">${bkDelta >= 0 ? '+' : ''}${bkDelta}%</b> 지난주 동기 대비` : `<span>결제 대기 ${dv.waiting.length}건</span>`),
+    kpi(iRe, '재등록률',
+      m.repeatRate != null ? round1(m.repeatRate) + '<em>%</em>' : '<span style="color:var(--muted)">—</span>',
+      m.repeatDelta != null ? `<b class="${m.repeatDelta < 0 ? 'down' : ''}">${m.repeatDelta >= 0 ? '+' : ''}${m.repeatDelta}%p</b> 전월 대비` : '<span>전월 비교 없음</span>'),
+    kpi(iSt, '리뷰 평점',
+      dv.rating ? '<span>' + round1(dv.rating) + '</span><small>/ 5</small>' : '<span style="color:var(--muted)">—</span>',
+      `<span>전체 ${fmt(dv.reviewTotal)}건 · 미답변 <b style="color:${dv.unreplied.length ? 'var(--red)' : 'var(--green)'}">${dv.unreplied.length}건</b></span>`)
+  ].join('');
+
+  // 매출 탭 KPI
+  $('#salesKpis').innerHTML = [
+    kpi(iRev, '누적 매출', hasDaily ? fmt(dv.revenue) + '<em>원</em>' : '—', `<span>${dv.days}일 합계</span>`),
+    kpi(iBk, '일평균 매출', hasDaily ? fmt(dv.avgDay) + '<em>원</em>' : '—', `<span>최고 ${dv.best ? fmtK(dv.best.revenue) : '-'} · 최저 ${dv.worst ? fmtK(dv.worst.revenue) : '-'}</span>`),
+    kpi(iRe, '목표 달성률', dv.target ? round1(dv.achieve) + '<em>%</em>' : '—', `<span>목표 ${dv.target ? fmt(dv.target) + '원' : '미설정'}</span>`,
+      `<div class="sub"><div class="bar"><i style="width:${clamp(dv.achieve, 0, 100)}%"></i></div></div>`),
+    kpi(iSt, '페이스 대비', dv.target ? (dv.pace - 100 >= 0 ? '+' : '') + round1(dv.pace - 100) + '<em>%</em>' : '—',
+      `<span>잔여 ${dv.remainDays}일 · 일목표 ${dv.target ? fmt(dv.dailyNeed) : '-'}원</span>`)
+  ].join('');
+
+  // 예약 탭 KPI
+  const bkm = (d.bookings || []);
+  $('#bkKpis').innerHTML = [
+    kpi(iBk, '표시 중 내역', fmt(bkm.length) + '<em>건</em>', `<span>필터 기준</span>`),
+    kpi(iRev, '결제 완료 금액', fmt(dv.paidAmount) + '<em>원</em>', `<span>${dv.paid.length}건</span>`),
+    kpi(iRe, '결제·예약 대기', fmt(dv.waiting.length) + '<em>건</em>', `<span>${won(sum(dv.waiting.map(b => b.amount)))}</span>`),
+    kpi(iSt, '취소', fmt((d.bookings || []).filter(b => b.status === '취소').length) + '<em>건</em>', `<span>최근 내역 기준</span>`)
+  ].join('');
+}
+
+function renderOverviewChart(days) {
+  const dv = derive(state.data);
+  const series = days ? dv.daily.slice(-days) : dv.daily;
+  $('#chartDays').textContent = series.length + '일';
+  $('#chartSub').textContent = dv.planPerDay
+    ? '일 계획선(' + won(dv.planPerDay) + ')과 비교한 하루 매출입니다.'
+    : '하루 매출 추이입니다.';
+  const ovLegend = $('#ovPlanLegend');
+  if (ovLegend) ovLegend.style.display = dv.planPerDay ? '' : 'none';
+  drawChart('ovChartWrap', 'ovTip', series, { height: window.innerWidth < 640 ? 196 : 240, plan: dv.planPerDay });
+  const bestD = series.reduce((a, b) => (!a || b.revenue > a.revenue ? b : a), null);
+  $('#ovChartFoot').innerHTML = [
+    ['누적 매출', won(sum(series.map(s => s.revenue)))],
+    ['일평균', won(sum(series.map(s => s.revenue)) / (series.length || 1))],
+    ['최고 매출일', bestD ? dateLabel(bestD.date) + ' (' + dowLabel(bestD.date) + ') · ' + fmtK(bestD.revenue) : '-'],
+    ['예약 합계', fmt(sum(series.map(s => s.bookings))) + '건']
+  ].map(([k, v]) => '<div>' + esc(k) + '<b>' + esc(v) + '</b></div>').join('');
+}
+
+function renderAlerts() {
+  const list = state.data.alerts || [];
+  $('#alertCount').textContent = list.length;
+  if (!list.length) {
+    $('#alerts').innerHTML = '<div class="empty"><div class="ei"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div><p>확인할 항목이 없습니다.</p><span>매출·예약·리뷰가 모두 정상으로 보입니다.</span></div>';
+    return;
+  }
+  const sev = { urgent: '긴급', warn: '주의', info: '정보' };
+  $('#alerts').innerHTML = list.map((a, i) => `
+    <div class="alert ${esc(a.level || 'info')}">
+      <div>
+        <div class="at"><span class="sev">${sev[a.level] || '정보'}</span>${esc(a.title)}</div>
+        <div class="ad">${esc(a.desc)}</div>
+        <div class="am">${esc(a.time || '')}</div>
+      </div>
+      <button class="x" data-alert="${i}" aria-label="확인 처리">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>`).join('');
+  $$('#alerts .x').forEach(b => b.addEventListener('click', () => {
+    state.data.alerts.splice(+b.dataset.alert, 1);
+    renderAlerts();
+    $('#navPending').textContent = state.data.alerts.filter(a => a.level !== 'info').length;
+  }));
+}
+
+function bookingRow(b) {
+  return `<div class="lrow l-bk">
+    <div class="l-main"><b>${esc(b.name)}</b><span>${esc(b.item || '')}</span></div>
+    <div class="l-dt">${esc(b.when)}</div>
+    <div class="l-tag">${statusTag(b.status)}<span class="l-meta">${esc(b.when)}</span><span class="l-meta">${esc(b.staff || '')}${b.method ? ' · ' + esc(b.method) : ''}</span></div>
+    <div class="l-dt" style="text-align:right">${esc(b.staff || '-')}<span style="display:block;font-size:10.5px;color:var(--muted);font-weight:500">${esc(b.method || '')}</span></div>
+    <div class="l-amt">${won(b.amount)}</div>
+  </div>`;
+}
+
+function renderOverviewBookings() {
+  const list = (state.data.bookings || []).slice(0, 5);
+  if (!list.length) {
+    $('#ovBookings').innerHTML = emptyBlock('예약 데이터가 없습니다.', '구글시트 예약 탭의 열 이름(일시·회원·상품·금액)을 확인해 주세요.');
+    return;
+  }
+  $('#ovBookings').innerHTML =
+    `<div class="lhead l-bk"><div>회원 · 상품</div><div>일시</div><div>상태</div><div style="text-align:right">담당</div><div style="text-align:right">금액</div></div>` +
+    list.map(bookingRow).join('');
+}
+
+function renderOverviewStaff() {
+  const list = (state.data.staff || []);
+  if (!list.length) {
+    $('#ovStaff').innerHTML = emptyBlock('담당자 데이터가 없습니다.', '구글시트 담당자 탭을 추가하면 실적이 표시됩니다.');
+    return;
+  }
+  $('#ovStaff').innerHTML = list.slice(0, 4).map(s => `
+    <div class="srow">
+      <div class="sav">${esc((s.name || '?').slice(0, 1))}</div>
+      <div>
+        <div class="sname">${esc(s.name)}<i>${esc(s.role || '')}</i></div>
+        <div class="sbar"><i style="width:${clamp(pct(s.amount, s.target), 0, 100)}%"></i></div>
+      </div>
+      <div class="samt">${fmtK(s.amount)}<span>${round1(pct(s.amount, s.target))}%</span></div>
+    </div>`).join('');
+}
+
+/* =========================================================
+   8. 렌더 — 매출 탭
+   ========================================================= */
+function renderSales() {
+  const dv = derive(state.data);
+  const series = state.salesDays ? dv.daily.slice(-state.salesDays) : dv.daily;
+  $('#salesSub').textContent = dv.daily.length
+    ? dv.daily.length + '일 중 ' + series.length + '일 표시 · 목표 페이스 ' + round1(dv.pace) + '%'
+    : '일별 매출 추이와 목표 페이스';
+  $('#salesChartSub').textContent = dv.target ? '일 계획 ' + won(dv.planPerDay) + ' · 월 목표 ' + won(dv.target) : '월 목표가 설정되지 않았습니다.';
+  const sLegend = $('#salesPlanLegend');
+  if (sLegend) sLegend.style.display = dv.planPerDay ? '' : 'none';
+  drawChart('salesChartWrap', 'salesTip', series, { height: window.innerWidth < 640 ? 200 : 270, plan: dv.planPerDay });
+  const tot = sum(series.map(s => s.revenue));
+  const over = series.filter(s => s.revenue >= dv.planPerDay).length;
+  const hi = series.reduce((a, b) => (!a || b.revenue > a.revenue ? b : a), null);
+  const lo = series.reduce((a, b) => (!a || b.revenue < a.revenue ? b : a), null);
+  const foot = dv.target
+    ? [['표시 합계', won(tot)], ['일평균', won(tot / (series.length || 1))],
+       ['계획 초과일', over + '일 / ' + series.length + '일'], ['잔여 목표', won(dv.remain)]]
+    : [['표시 합계', won(tot)], ['일평균', won(tot / (series.length || 1))],
+       ['최고일', hi ? dateLabel(hi.date) + ' · ' + fmtK(hi.revenue) : '-'],
+       ['최저일', lo ? dateLabel(lo.date) + ' · ' + fmtK(lo.revenue) : '-']];
+  $('#salesChartFoot').innerHTML = foot.map(([k, v]) => '<div>' + esc(k) + '<b>' + esc(v) + '</b></div>').join('');
+
+  if (!dv.daily.length) {
+    $('#salesTable').innerHTML = emptyBlock('일별매출 데이터가 없습니다.', '시트에 일별매출 탭을 만들고 날짜·매출·예약건수 열을 넣어 주세요.');
+    return;
+  }
+  const rows = series.slice().reverse();
+  const cols = dv.planPerDay ? '96px minmax(0,1fr) 92px 92px' : '96px minmax(0,1fr) 92px';
+  $('#salesTable').innerHTML =
+    `<div class="lhead" style="grid-template-columns:${cols}"><div>날짜</div><div>매출</div><div style="text-align:right">예약</div>${dv.planPerDay ? '<div style="text-align:right">계획 대비</div>' : ''}</div>` +
+    rows.map(s => {
+      const ratio = dv.planPerDay ? s.revenue / dv.planPerDay : 0;
+      const diff = dv.planPerDay ? s.revenue - dv.planPerDay : 0;
+      return `<div class="lrow" style="grid-template-columns:${cols}">
+        <div class="l-dt">${esc(dateLabel(s.date))} <span style="color:var(--muted);font-weight:500">${esc(dowLabel(s.date))}</span></div>
+        <div style="min-width:0">
+          <div class="l-main"><b style="font-weight:800">${won(s.revenue)}</b></div>
+          <div class="sbar" style="max-width:220px"><i style="width:${clamp(ratio * 100, 0, 100)}%;background:${ratio >= 1 ? 'var(--blue)' : '#A8C8E6'}"></i></div>
+        </div>
+        <div class="l-dt" style="text-align:right">${fmt(s.bookings)}건</div>
+        ${dv.planPerDay ? '<div class="l-amt" style="color:' + (diff >= 0 ? 'var(--green)' : 'var(--red)') + '">' + (diff >= 0 ? '+' : '−') + fmt(Math.abs(diff)) + '</div>' : ''}
+      </div>`;
+    }).join('');
+}
+
+/* =========================================================
+   9. 렌더 — 예약 탭
+   ========================================================= */
+function renderBookings() {
+  const all = state.data.bookings || [];
+  const q = state.bkQuery.trim();
+  const list = all.filter(b => {
+    if (state.bkStatus !== 'all' && b.status !== state.bkStatus) return false;
+    if (!q) return true;
+    return (b.name + ' ' + (b.item || '') + ' ' + (b.staff || '')).indexOf(q) >= 0;
+  });
+  $('#bkCount').textContent = list.length + '건';
+  $('#bkSub').textContent = all.length ? '최근 ' + all.length + '건 중 ' + list.length + '건 표시' : '최근 예약과 결제 상태를 한 번에 확인합니다.';
+  if (!state.data.bookings || !all.length) {
+    $('#bkList').innerHTML = emptyBlock('예약 데이터가 없습니다.', '시트에 예약 탭을 만들고 일시·회원·상품·담당·금액·상태 열을 넣어 주세요.');
+    return;
+  }
+  if (!list.length) {
+    $('#bkList').innerHTML = emptyBlock('조건에 맞는 내역이 없습니다.', '필터나 검색어를 바꿔 보세요.');
+    return;
+  }
+  $('#bkList').innerHTML =
+    `<div class="lhead l-bk"><div>회원 · 상품</div><div>일시</div><div>상태</div><div style="text-align:right">담당</div><div style="text-align:right">금액</div></div>` +
+    list.map(bookingRow).join('');
+}
+
+/* =========================================================
+   10. 렌더 — 담당자
+   ========================================================= */
+function renderStaff() {
+  const list = state.data.staff || [];
+  const dv = derive(state.data);
+  if (!list.length) {
+    $('#staffCards').innerHTML = '';
+    $('#staffTable').innerHTML = emptyBlock('담당자 데이터가 없습니다.', '시트에 담당자 탭을 만들고 담당자·목표·실적·건수·재등록률 열을 넣어 주세요.');
+    return;
+  }
+  $('#staffSub').textContent = list.length + '명 · 실적 합계 ' + won(sum(list.map(s => s.amount))) + (dv.target ? ' (팀 목표 ' + round1(pct(sum(list.map(s => s.amount)), dv.target)) + '%)' : '');
+  $('#staffCards').innerHTML = list.map(s => {
+    const ach = pct(s.amount, s.target);
+    return `<div class="scard">
+      <div class="sh">
+        <div class="sav" style="width:34px;height:34px;font-size:12px">${esc((s.name || '?').slice(0, 1))}</div>
+        <div><div class="sn">${esc(s.name)}</div><div class="sr">${esc(s.role || '')}</div></div>
+      </div>
+      <div class="sv">${fmtK(s.amount)}<small>원</small></div>
+      <div class="sbar"><i style="width:${clamp(ach, 0, 100)}%"></i></div>
+      <div class="smeta"><span>목표 ${fmtK(s.target)}</span><span style="color:var(--blue);font-weight:800">${round1(ach)}%</span></div>
+      <div class="smeta" style="margin-top:6px"><span>${fmt(s.count)}건</span><span>재등록 ${round1(s.repeat)}%</span></div>
+    </div>`;
+  }).join('');
+
+  const rows = list.slice().sort((a, b) => b.amount - a.amount);
+  $('#staffTable').innerHTML =
+    `<div class="lhead" style="grid-template-columns:minmax(0,1.4fr) 88px minmax(0,1.1fr) 92px 78px"><div>담당자</div><div style="text-align:right">건수</div><div>목표 달성</div><div style="text-align:right">실적</div><div style="text-align:right">재등록</div></div>` +
+    rows.map(s => {
+      const ach = pct(s.amount, s.target);
+      return `<div class="lrow" style="grid-template-columns:minmax(0,1.4fr) 88px minmax(0,1.1fr) 92px 78px">
+        <div class="l-main"><b>${esc(s.name)}</b><span>${esc(s.role || '')}</span></div>
+        <div class="l-dt" style="text-align:right">${fmt(s.count)}건</div>
+        <div>
+          <div class="sbar"><i style="width:${clamp(ach, 0, 100)}%"></i></div>
+          <div style="font-size:10.5px;font-weight:700;color:var(--muted);margin-top:3px">${round1(ach)}%</div>
+        </div>
+        <div class="l-amt">${fmtK(s.amount)}</div>
+        <div class="l-dt" style="text-align:right">${round1(s.repeat)}%</div>
+      </div>`;
+    }).join('');
+}
+
+/* =========================================================
+   11. 렌더 — 리뷰
+   ========================================================= */
+function replyDraft(r) {
+  const store = currentMeta().store || '저희 매장';
+  const rt = num(r.rating);
+  if (rt >= 4) return r.who + '님, 소중한 후기 감사합니다.\n' + store + '를 찾아 주셔서 기쁘고, 남겨 주신 말씀을 함께 나누겠습니다. 다음 방문 때도 편안하게 운동하실 수 있도록 준비하겠습니다.';
+  if (rt === 3) return r.who + '님, 후기 남겨 주셔서 감사합니다.\n말씀 주신 부분은 매장에서 확인해 개선하겠습니다. 불편했던 점이 있었다면 편하게 말씀해 주세요. 더 나은 수업으로 보답하겠습니다.';
+  return r.who + '님, 이용에 불편을 드려 죄송합니다.\n말씀 주신 내용은 담당자가 확인해 바로 개선하겠습니다. 자세한 상황을 듣고 싶으니 매장으로 연락 주시면 정성껏 안내드리겠습니다.';
+}
+
+function renderReviews() {
+  const all = state.data.reviews || [];
+  const dv = derive(state.data);
+  $('#rvSub').textContent = all.length ? '최근 리뷰 ' + all.length + '건 · 전체 ' + fmt(dv.reviewTotal) + '건' : '네이버·카카오·구글 리뷰를 모아 답변 여부를 관리합니다.';
+  $('#rvKpis').innerHTML = [
+    ['평균 평점', dv.rating ? round1(dv.rating) : '—', dv.rating ? '/ 5' : '', '전체 ' + fmt(dv.reviewTotal) + '건'],
+    ['미답변', String(dv.unreplied.length), '건', '이번 주 안에 답변 권장'],
+    ['답변률', all.length ? round1(dv.replyRate) : '—', all.length ? '%' : '', '최근 리뷰 기준'],
+    ['3점 이하', String(dv.lowRated.length), '건', '개선 의견 확인']
+  ].map(([l, v, u, s]) => `<div class="card"><div class="lab">${esc(l)}</div><div class="val">${esc(v)}<small>${esc(u)}</small></div><div class="cm" style="margin-top:4px">${esc(s)}</div></div>`).join('');
+
+  let list = all.slice();
+  if (state.rvFilter === 'no') list = list.filter(r => !r.replied);
+  if (state.rvFilter === 'low') list = list.filter(r => num(r.rating) <= 3);
+  $('#rvCount').textContent = list.length + '건';
+
+  if (!all.length) {
+    $('#rvList').innerHTML = emptyBlock('리뷰 데이터가 없습니다.', '시트에 리뷰 탭을 만들고 날짜·채널·작성자·별점·내용·답변여부 열을 넣어 주세요.');
+    return;
+  }
+  if (!list.length) {
+    $('#rvList').innerHTML = emptyBlock('조건에 맞는 리뷰가 없습니다.', '다른 필터를 선택해 보세요.');
+    return;
+  }
+  $('#rvList').innerHTML = list.map((r, i) => {
+    const idx = all.indexOf(r);
+    return `<div class="rev">
+      <div class="rh">
+        <span class="chn">${esc(r.ch || '리뷰')}</span>
+        ${stars(r.rating)}
+        <span class="who">${esc(r.who)}</span>
+        <span class="when">${esc(String(r.when || '').replace(/-/g, '.'))}</span>
+      </div>
+      <div class="body">${esc(r.text)}</div>
+      <div class="foot">
+        <span class="st ${r.replied ? 'yes' : 'no'}">${r.replied ? '답변 완료' : '답변 필요'}</span>
+        ${r.replied
+          ? '<span style="font-size:11px;font-weight:500;color:var(--muted)">채널에서 답변을 남긴 리뷰입니다.</span>'
+          : '<button class="btn sm" data-reply="' + idx + '">답변 초안</button>'}
+      </div>
+      ${r.replied ? '' : '<div class="reply" id="reply-' + idx + '">' + esc(replyDraft(r)) + '</div>'}
+    </div>`;
+  }).join('');
+
+  $$('#rvList [data-reply]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = btn.dataset.reply;
+      const box = $('#reply-' + idx);
+      const r = all[+idx];
+      box.classList.toggle('on');
+      if (box.classList.contains('on')) {
+        if (!r.replied) {
+          navigator.clipboard && navigator.clipboard.writeText(box.textContent.trim())
+            .then(() => toast('답변 초안을 복사했습니다. 채널에서 붙여넣으세요.'))
+            .catch(() => toast('초안을 표시했습니다. 길게 눌러 복사하세요.'));
+        }
+      }
+    });
+  });
+}
+
+function emptyBlock(title, desc, btn) {
+  return `<div class="empty">
+    <div class="ei"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg></div>
+    <p>${esc(title)}</p><span>${esc(desc || '')}</span>${btn || ''}
+  </div>`;
+}
+
+/* =========================================================
+   12. 전체 렌더
+   ========================================================= */
+function renderAll() {
+  renderShell();
+  renderKpis();
+  renderOverviewChart(0);
+  renderAlerts();
+  renderOverviewBookings();
+  renderOverviewStaff();
+  renderSales();
+  renderBookings();
+  renderStaff();
+  renderReviews();
+}
+
+/* =========================================================
+   13. 뷰 전환
+   ========================================================= */
+const VIEW_NAMES = { overview: '개요', sales: '매출', bookings: '예약·결제', staff: '담당자', reviews: '리뷰' };
+function showView(name) {
+  state.view = name;
+  $$('.view').forEach(v => v.classList.toggle('on', v.id === 'view-' + name));
+  $$('#nav .item').forEach(b => b.classList.toggle('on', b.dataset.view === name));
+  $('#crumbView').textContent = VIEW_NAMES[name] || '';
+  if (name === 'overview') renderOverviewChart(0);
+  if (name === 'sales') renderSales();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+/* =========================================================
+   14. 구글시트 연동
+   ========================================================= */
+const TAB_ALIASES = {
+  daily: ['일별매출', '매출', '일별매출액', '일매출', 'daily', 'Daily', 'sales', 'Sales'],
+  bookings: ['예약', '예약결제', '예약·결제', '예약내역', '예약현황', 'bookings', 'Bookings', 'reservations', 'Reservations'],
+  staff: ['담당자', '담당자실적', '직원', '직원실적', 'staff', 'Staff', 'members', 'Members'],
+  reviews: ['리뷰', '리뷰관리', '후기', 'reviews', 'Reviews', 'review']
+};
+
+const COLS = {
+  date: ['날짜', '일자', '일시', 'date', 'Date', '일'],
+  revenue: ['매출', '매출액', '매출금액', '금액', 'sales', 'Sales', 'revenue', 'Revenue'],
+  bookings: ['예약건수', '예약', '건수', 'bookings', 'Bookings', 'count'],
+  when: ['일시', '날짜', '시간', 'when', 'time', 'datetime'],
+  name: ['회원', '이름', '고객', '성명', 'name', 'Name', 'customer'],
+  item: ['상품', '프로그램', '수업', '서비스', 'item', 'product'],
+  staffName: ['담당', '담당자', '직원', '강사', 'staff', 'Staff', 'trainer'],
+  amount: ['금액', '결제금액', '결제', '가격', 'amount', 'price', '실적', '매출액', '매출'],
+  method: ['결제수단', '수단', 'method', 'payment'],
+  status: ['상태', '결제상태', 'status', 'Status'],
+  role: ['직무', '직책', '역할', 'role'],
+  target: ['목표', '목표금액', 'target', 'Target'],
+  count: ['건수', '결제건수', 'count', 'Count'],
+  repeat: ['재등록률', '재등록', 'repeat', 'Repeat'],
+  ch: ['채널', '플랫폼', 'channel', 'Channel'],
+  who: ['작성자', '회원', '이름', 'who', 'author'],
+  rating: ['별점', '평점', '점수', 'rating', 'Rating'],
+  text: ['내용', '후기', '리뷰', 'text', 'review', 'content'],
+  replied: ['답변여부', '답변', 'replied', 'reply']
+};
+
+function parseCsv(text) {
+  const src = String(text || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  // 구글시트에서 복사한 표는 탭 구분(TAB)일 수 있어 자동으로 고른다
+  const head = src.split('\n').slice(0, 3).join('\n');
+  const tabs = (head.match(/\t/g) || []).length, commas = (head.match(/,/g) || []).length;
+  const delim = tabs > commas ? '\t' : ',';
+  const rows = [];
+  let row = [], cell = '', q = false;
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (q) {
+      if (c === '"') {
+        if (src[i + 1] === '"') { cell += '"'; i++; } else q = false;
+      } else cell += c;
+    } else if (c === '"' && delim === ',') q = true;
+    else if (c === delim) { row.push(cell); cell = ''; }
+    else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell.length || row.length) { row.push(cell); rows.push(row); }
+  return rows.map(r => r.map(v => String(v == null ? '' : v).trim())).filter(r => r.some(v => v !== ''));
+}
+
+/* 표 하나로 구간 종류 추측 */
+function detectType(rows) {
+  let best = null;
+  ['daily', 'bookings', 'staff', 'reviews'].forEach(t => {
+    const m = mapRows(rows, t);
+    if (m.ok && (!best || m.count > best.count)) best = { type: t, rows: m.rows, count: m.count };
+  });
+  return best;
+}
+
+function normHeader(s) {
+  return String(s || '').toLowerCase().replace(/[\s_()\-·.]/g, '');
+}
+function colIndex(headers, keys) {
+  const hs = headers.map(normHeader);
+  for (const k of keys) {
+    const nk = normHeader(k);
+    const exact = hs.indexOf(nk);
+    if (exact >= 0) return exact;
+  }
+  for (const k of keys) {
+    const nk = normHeader(k);
+    const part = hs.findIndex(h => h && (h.indexOf(nk) >= 0 || nk.indexOf(h) >= 0) && h.length > 0);
+    if (part >= 0) return part;
+  }
+  return -1;
+}
+function toNum(v) {
+  const s = String(v == null ? '' : v).replace(/[^\d.\-]/g, '');
+  const n = parseFloat(s);
+  return isFinite(n) ? n : 0;
+}
+function toBool(v) {
+  const s = String(v == null ? '' : v).trim().toLowerCase();
+  if (!s) return false;
+  return ['y', 'yes', 'true', '1', 'o', '답변', '완료', '답변완료', '답변 완료'].some(k => s === k || s.indexOf(k) === 0);
+}
+
+/* 행 배열 → 구간별 레코드 */
+function mapRows(rows, type) {
+  if (!rows || rows.length < 2) return { ok: false, reason: '행이 2줄 미만' };
+  // 헤더 후보: 앞 5줄 안에서 열 이름이 2개 이상 잡히는 줄
+  const need = {
+    daily: [['date'], ['revenue']],
+    bookings: [['when', 'name'], ['name'], ['item']],
+    staff: [['name', 'staffName'], ['amount']],
+    reviews: [['text'], ['rating'], ['who']]
+  }[type];
+  let hi = -1, map = null;
+  for (let i = 0; i < Math.min(6, rows.length); i++) {
+    const m = {};
+    const keys = {
+      daily: ['date', 'revenue', 'bookings'],
+      bookings: ['when', 'name', 'item', 'staffName', 'amount', 'method', 'status'],
+      staff: ['staffName', 'name', 'role', 'target', 'amount', 'count', 'repeat'],
+      reviews: ['when', 'date', 'ch', 'who', 'name', 'rating', 'text', 'replied']
+    }[type];
+    keys.forEach(k => { const idx = colIndex(rows[i], COLS[k]); if (idx >= 0 && m[k] == null) m[k] = idx; });
+    const score = Object.keys(m).length;
+    if (score >= 2) { hi = i; map = m; break; }
+  }
+  if (hi < 0 || !map) return { ok: false, reason: '열 이름을 찾지 못함' };
+  const body = rows.slice(hi + 1).filter(r => r.some(v => v !== ''));
+
+  if (type === 'daily') {
+    if (map.date == null || map.revenue == null) return { ok: false, reason: '날짜·매출 열이 필요' };
+    const out = body.map(r => ({
+      date: r[map.date], revenue: toNum(r[map.revenue]),
+      bookings: map.bookings != null ? toNum(r[map.bookings]) : 0
+    })).filter(r => r.date && /[0-9]/.test(r.date) && r.revenue >= 0);
+    if (!out.length) return { ok: false, reason: '매출 값이 있는 행이 없음' };
+    return { ok: true, rows: out, count: out.length };
+  }
+  if (type === 'bookings') {
+    const out = body.map(r => ({
+      when: map.when != null ? r[map.when] : (map.date != null ? r[map.date] : ''),
+      name: map.name != null ? r[map.name] : '',
+      item: map.item != null ? r[map.item] : '',
+      staff: map.staffName != null ? r[map.staffName] : '',
+      amount: map.amount != null ? toNum(r[map.amount]) : 0,
+      method: map.method != null ? r[map.method] : '',
+      status: map.status != null ? r[map.status] : '결제완료'
+    })).filter(r => r.name || r.when);
+    if (!out.length) return { ok: false, reason: '회원·일시 값이 있는 행이 없음' };
+    return { ok: true, rows: out, count: out.length };
+  }
+  if (type === 'staff') {
+    const nm = map.staffName != null ? map.staffName : map.name;
+    if (nm == null) return { ok: false, reason: '담당자 이름 열이 필요' };
+    const out = body.map(r => ({
+      name: r[nm],
+      role: map.role != null ? r[map.role] : '',
+      target: map.target != null ? toNum(r[map.target]) : 0,
+      amount: map.amount != null ? toNum(r[map.amount]) : 0,
+      count: map.count != null ? toNum(r[map.count]) : 0,
+      repeat: map.repeat != null ? toNum(r[map.repeat]) : 0
+    })).filter(r => r.name && r.name !== '합계' && r.name !== '총계');
+    if (!out.length) return { ok: false, reason: '담당자 행이 없음' };
+    return { ok: true, rows: out, count: out.length };
+  }
+  // reviews
+  const out = body.map(r => ({
+    when: map.when != null ? r[map.when] : (map.date != null ? r[map.date] : ''),
+    ch: map.ch != null ? r[map.ch] : '',
+    who: map.who != null ? r[map.who] : (map.name != null ? r[map.name] : ''),
+    rating: map.rating != null ? toNum(r[map.rating]) : 0,
+    text: map.text != null ? r[map.text] : '',
+    replied: map.replied != null ? toBool(r[map.replied]) : false
+  })).filter(r => r.text || r.who);
+  if (!out.length) return { ok: false, reason: '리뷰 내용이 없음' };
+  return { ok: true, rows: out, count: out.length };
+}
+
+/* URL → 시트 정보 */
+function parseSheetUrl(url) {
+  const u = String(url || '').trim();
+  if (!u) return { ok: false, reason: '주소가 비어 있습니다.' };
+  let m = u.match(/docs\.google\.com\/spreadsheets\/d\/e\/([A-Za-z0-9_-]+)/);
+  if (m) return { ok: true, kind: 'pub', id: m[1], gid: (u.match(/[?&#]gid=(\d+)/) || [])[1] || '0' };
+  m = u.match(/docs\.google\.com\/spreadsheets\/d\/([A-Za-z0-9_-]{20,})/);
+  if (m) return { ok: true, kind: 'sheet', id: m[1], gid: (u.match(/[?&#]gid=(\d+)/) || [])[1] || null };
+  if (/^https?:\/\//i.test(u)) return { ok: true, kind: 'csv', id: u };
+  return { ok: false, reason: '구글시트 주소 형식이 아닙니다. https://docs.google.com/spreadsheets/d/... 형태로 넣어 주세요.' };
+}
+
+function gvizUrl(info, tabName) {
+  if (info.kind === 'pub') {
+    return 'https://docs.google.com/spreadsheets/d/e/' + info.id + '/pub?output=csv&gid=' + (info.gid || '0');
+  }
+  const base = 'https://docs.google.com/spreadsheets/d/' + info.id + '/gviz/tq?tqx=out:csv';
+  return tabName ? base + '&sheet=' + encodeURIComponent(tabName) : base;
+}
+
+/* CORS가 막히면(file:// 등) JSONP로 같은 시트를 읽는다 */
+let gvizPending = null;
+function installGvizHook() {
+  window.google = window.google || {};
+  window.google.visualization = window.google.visualization || {};
+  window.google.visualization.Query = window.google.visualization.Query || {};
+  window.google.visualization.Query.setResponse = function (resp) {
+    const p = gvizPending;
+    gvizPending = null;
+    if (p) p(resp);
+  };
+}
+
+function fetchJsonp(info, tabName) {
+  return new Promise((resolve, reject) => {
+    installGvizHook();
+    const url = gvizUrl(info, tabName).replace('tqx=out:csv', 'tqx=out:json');
+    const s = document.createElement('script');
+    let done = false;
+    const finish = (fn, v) => { if (done) return; done = true; clearTimeout(timer); s.remove(); gvizPending = null; fn(v); };
+    const timer = setTimeout(() => finish(reject, new Error('시간 초과')), 15000);
+    gvizPending = (resp) => {
+      if (!resp) return finish(reject, new Error('응답 없음'));
+      if (resp.status && resp.status !== 'ok') {
+        const msg = resp.errors && resp.errors[0] ? (resp.errors[0].detailed_message || resp.errors[0].message) : '시트 응답 오류';
+        return finish(reject, new Error(String(msg).slice(0, 120)));
+      }
+      const t = (resp && resp.table) || {};
+      const labels = (t.cols || []).map(c => (c && c.label) || '');
+      const body = (t.rows || []).map(r => (r.c || []).map(c => {
+        if (!c) return '';
+        const v = c.v != null ? c.v : c.f;
+        return v == null ? '' : String(v);
+      }));
+      const rows = labels.some(v => v) ? [labels].concat(body) : body;
+      if (!rows.length) return finish(reject, new Error('시트가 비어 있습니다'));
+      finish(resolve, rows);
+    };
+    s.src = url;
+    s.onerror = () => finish(reject, new Error('시트를 불러오지 못했습니다.'));
+    document.head.appendChild(s);
+  });
+}
+
+async function fetchTabRows(info, tabName) {
+  // 퍼블리시(pub) 링크는 gid만 지원
+  if (info.kind === 'pub') {
+    const r = await fetch(gvizUrl(info, null), { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return parseCsv(await r.text());
+  }
+  try {
+    const r = await fetch(gvizUrl(info, tabName), { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const t = await r.text();
+    if (/^\s*<(!doctype|html)/i.test(t)) throw new Error('로그인이 필요합니다');
+    return parseCsv(t);
+  } catch (e) {
+    return await fetchJsonp(info, tabName);
+  }
+}
+
+function timeNow() {
+  const n = new Date();
+  return String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0');
+}
+
+async function connectSheet(url, opts) {
+  const info = parseSheetUrl(url);
+  if (!info.ok) throw new Error(info.reason);
+  const out = { daily: null, bookings: null, staff: null, reviews: null };
+  const log = [];
+  const types = ['daily', 'bookings', 'staff', 'reviews'];
+
+  if (info.kind === 'csv') {
+    // 단일 CSV 링크: 표 모양을 보고 어느 구간인지 스스로 판단한다
+    const r = await fetch(info.id, { cache: 'no-store' });
+    if (!r.ok) throw new Error('CSV를 불러오지 못했습니다 (HTTP ' + r.status + ')');
+    const rows = parseCsv(await r.text());
+    const det = detectType(rows);
+    if (!det) throw new Error('표의 열 이름을 알아보지 못했습니다. 첫 줄에 날짜·매출 같은 열 이름이 필요합니다.');
+    out[det.type] = det.rows;
+    log.push({ type: det.type, ok: true, count: det.count });
+    return applyLink(out, log, { url, info, kind: 'csv', target: opts && opts.target });
+  }
+
+  for (const type of types) {
+    let got = null, reason = '';
+    for (const name of TAB_ALIASES[type]) {
+      try {
+        const rows = await fetchTabRows(info, name);
+        const mapped = mapRows(rows, type);
+        if (mapped.ok && mapped.count > 0) { got = mapped; break; }
+        reason = mapped.reason || '형식이 맞지 않음';
+      } catch (e) {
+        reason = e.message || '읽기 실패';
+      }
+    }
+    if (got) { out[type] = got.rows; log.push({ type, ok: true, count: got.count }); }
+    else log.push({ type, ok: false, reason: reason || '탭 없음' });
+  }
+  if (!out.daily && !out.bookings && !out.staff && !out.reviews) {
+    throw new Error('어느 탭에서도 데이터를 찾지 못했습니다. 시트 공유 설정과 탭 이름(일별매출·예약·담당자·리뷰)을 확인해 주세요.');
+  }
+  return applyLink(out, log, { url, info, kind: 'sheet', target: opts && opts.target });
+}
+
+const SECTION_KO = { daily: '일별매출', bookings: '예약', staff: '담당자', reviews: '리뷰' };
+
+function applyLink(out, log, cfg) {
+  const data = JSON.parse(JSON.stringify(SAMPLE));
+  data.source = 'sheet';
+  const m = data.meta;
+  const used = [];
+  if (out.daily) { data.daily = out.daily; used.push('daily'); }
+  if (out.bookings) { data.bookings = out.bookings; used.push('bookings'); }
+  if (out.staff) { data.staff = out.staff; used.push('staff'); }
+  if (out.reviews) { data.reviews = out.reviews; used.push('reviews'); }
+
+  // 연동된 값으로 계산 가능한 지표만 다시 계산한다 (샘플 수치를 물려받지 않는다)
+  m.target = 0; m.repeatRate = null; m.repeatDelta = null;
+  m.rating = 0; m.reviewTotal = 0; m.revenueDelta = null; m.bookingsPrev = 0;
+  m.daysElapsed = data.daily.length;
+  m.daysTotal = data.daily.length;
+  if (out.daily) {
+    const first = parseDate(data.daily[0].date), last = parseDate(data.daily[data.daily.length - 1].date);
+    if (first && last) {
+      const y = last.y || first.y || new Date().getFullYear();
+      m.period = y + '년 ' + first.mo + '월 ' + first.d + '일 ~ ' + last.mo + '월 ' + last.d + '일';
+      m.daysTotal = Math.max(data.daily.length, new Date(y, last.mo, 0).getDate());
+      m.month = y + '년 ' + last.mo + '월';
+    }
+  } else {
+    data.daily = [];
+  }
+  if (out.staff && data.staff.length) {
+    const st = sum(data.staff.map(x => num(x.target)));
+    if (st > 0) m.target = st;
+    m.repeatRate = round1(avg(data.staff.map(s => num(s.repeat))));
+  } else {
+    data.staff = [];
+  }
+  if (num(cfg.target) > 0) m.target = num(cfg.target);
+  if (out.reviews) {
+    const rs = data.reviews.filter(r => num(r.rating) > 0);
+    m.rating = rs.length ? round1(avg(rs.map(r => num(r.rating)))) : 0;
+    m.reviewTotal = data.reviews.length;
+  } else {
+    data.reviews = [];
+  }
+  if (!out.bookings) data.bookings = [];
+
+  // 확인 필요 항목: 연동 데이터 기준으로 다시 생성
+  const alerts = [];
+  if (out.bookings) {
+    const wait = data.bookings.filter(b => b.status === '결제대기');
+    if (wait.length) alerts.push({ level: 'urgent', title: '결제 대기 ' + wait.length + '건', desc: '합계 ' + won(sum(wait.map(b => b.amount))) + '. 결제 확인이 필요합니다.', time: '자동 점검' });
+  }
+  if (out.reviews) {
+    const no = data.reviews.filter(r => !r.replied);
+    if (no.length) alerts.push({ level: 'warn', title: '미답변 리뷰 ' + no.length + '건', desc: '3점 이하 리뷰 ' + data.reviews.filter(r => num(r.rating) <= 3).length + '건이 포함되어 있습니다.', time: '자동 점검' });
+  }
+  if (out.daily) {
+    const dv2 = derive({ ...data, meta: m });
+    if (m.target && dv2.pace < 100) alerts.push({ level: 'info', title: '목표 페이스 ' + round1(100 - dv2.pace) + '% 부족', desc: '잔여 ' + dv2.remainDays + '일 일목표 ' + won(dv2.dailyNeed) + '입니다.', time: '자동 점검' });
+  }
+  data.alerts = alerts;
+
+  state.data = data;
+  state.config = { url: cfg.url, kind: cfg.kind, id: cfg.info.id, gid: cfg.info.gid || null, target: num(cfg.target) || 0 };
+  state.linkedAt = timeNow();
+  state.sections = log;
+  state.sheetNote = used.length + '개 구간(' + used.map(k => SECTION_KO[k]).join('·') + ')을 읽었습니다.';
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.config)); } catch (e) { }
+  renderAll();
+  return { used, log };
+}
+
+function disconnect() {
+  state.data = JSON.parse(JSON.stringify(SAMPLE));
+  state.config = null; state.linkedAt = null; state.sections = null;
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) { }
+  renderAll();
+  toast('샘플 데이터로 되돌렸습니다.');
+}
+
+/* =========================================================
+   15. 모달 UI
+   ========================================================= */
+function openSheetModal() {
+  $('#sheetModal').classList.add('on');
+  document.body.style.overflow = 'hidden';
+  const saved = state.config && state.config.url ? state.config.url : '';
+  if (saved && !$('#sheetUrl').value) $('#sheetUrl').value = saved;
+  setTimeout(() => $('#sheetUrl').focus(), 60);
+}
+function closeSheetModal() {
+  $('#sheetModal').classList.remove('on');
+  document.body.style.overflow = '';
+}
+
+function showResult(html, kind) {
+  const el = $('#connectResult');
+  el.className = 'result on' + (kind ? ' ' + kind : '');
+  el.innerHTML = html;
+}
+function resultList(log) {
+  return log.map(r => {
+    if (r.ok) return '<div class="rr"><span class="ok">연결</span>' + esc(SECTION_KO[r.type]) + '<em>' + fmt(r.count) + '행</em></div>';
+    return '<div class="rr"><span class="no">건너뜀</span>' + esc(SECTION_KO[r.type]) + '<em>' + esc(r.reason || '') + '</em></div>';
+  }).join('');
+}
+
+async function doConnect() {
+  const url = $('#sheetUrl').value.trim();
+  if (!url) { toast('시트 주소를 넣어 주세요.'); $('#sheetUrl').focus(); return; }
+  const btn = $('#connectBtn');
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = '불러오는 중...';
+  showResult('<div class="rt">시트를 읽는 중입니다...</div><div class="rl"><div class="rr"><span>잠시만 기다려 주세요.</span></div></div>');
+  try {
+    const res = await connectSheet(url, { target: $('#sheetTarget').value });
+    showResult(
+      '<div class="rt" style="color:var(--green)">연결되었습니다</div>' +
+      '<div class="rl">' + resultList(res.log) + '</div>' +
+      '<div class="hint" style="margin-top:8px">샘플 값 대신 연결된 데이터만 표시합니다. 비어 있는 구간은 시트에 해당 탭을 추가하면 채워집니다.</div>',
+      'ok');
+    toast('시트 데이터를 불러왔습니다.');
+    setTimeout(closeSheetModal, 1400);
+  } catch (e) {
+    const msg = String(e && e.message || e);
+    const hint = /HTTP 4|로그인|<!DOCTYPE/i.test(msg)
+      ? '시트 공유 설정을 <b>링크가 있는 사람 누구나 · 뷰어</b>로 바꾼 뒤 다시 시도해 주세요.'
+      : /시간 초과|Failed to fetch|NetworkError/i.test(msg)
+        ? '네트워크 또는 브라우저 보안 설정으로 막혔을 수 있습니다. 아래 <b>CSV 붙여넣기</b>로도 연결할 수 있습니다.'
+        : '탭 이름과 첫 줄 열 이름을 확인해 주세요.';
+    showResult('<div class="rt" style="color:var(--red)">연결하지 못했습니다</div><div class="rl"><div class="rr">' + esc(msg) + '</div></div><div class="hint" style="margin-top:6px">' + hint + '</div>', 'err');
+  } finally {
+    btn.disabled = false; btn.textContent = label;
+  }
+}
+
+/* 붙여넣기 연결 */
+function applyPaste() {
+  const raw = $('#csvPaste').value.trim();
+  const type = $('#pasteType').value;
+  if (!raw) { toast('표를 붙여넣어 주세요.'); return; }
+  let rows;
+  try { rows = parseCsv(raw); } catch (e) { toast('표를 읽지 못했습니다.'); return; }
+  const mapped = mapRows(rows, type);
+  if (!mapped.ok) {
+    showResult('<div class="rt" style="color:var(--red)">표를 읽지 못했습니다</div><div class="rl"><div class="rr">' + esc(mapped.reason) + '</div></div><div class="hint" style="margin-top:6px">첫 줄에 열 이름이 있어야 합니다. 예: 날짜, 매출, 예약건수</div>', 'err');
+    return;
+  }
+  const out = { daily: null, bookings: null, staff: null, reviews: null };
+  out[type] = mapped.rows;
+  // 붙여넣기는 한 구간만 새로 적용하고, 이미 연결된 나머지 구간은 유지
+  if (state.data.source === 'sheet') {
+    if (!out.daily && state.data.daily.length) out.daily = state.data.daily;
+    if (!out.bookings && state.data.bookings.length) out.bookings = state.data.bookings;
+    if (!out.staff && state.data.staff.length) out.staff = state.data.staff;
+    if (!out.reviews && state.data.reviews.length) out.reviews = state.data.reviews;
+  }
+  const log = ['daily', 'bookings', 'staff', 'reviews'].map(k => out[k]
+    ? { type: k, ok: true, count: out[k].length }
+    : { type: k, ok: false, reason: '표시하지 않음' });
+  applyLink(out, log, { url: 'paste:' + type, kind: 'paste', info: { id: 'paste' }, target: $('#sheetTarget').value });
+  showResult('<div class="rt" style="color:var(--green)">' + esc(SECTION_KO[type]) + ' 표를 적용했습니다</div><div class="rl">' + resultList(log) + '</div>', 'ok');
+  toast(SECTION_KO[type] + ' 데이터를 적용했습니다.');
+  setTimeout(closeSheetModal, 1200);
+}
+
+/* 템플릿 다운로드 */
+function downloadTemplate(type) {
+  const t = TEMPLATES[type];
+  if (!t) return;
+  const csv = '\uFEFF' + t.rows.map(r => r.map(c => /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c).join(',')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = t.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  toast(t.name + ' 템플릿을 내려받았습니다.');
+}
+
+/* =========================================================
+   16. 이벤트 바인딩
+   ========================================================= */
+function bind() {
+  $('#nav').addEventListener('click', (e) => {
+    const b = e.target.closest('.item');
+    if (b) showView(b.dataset.view);
+  });
+  $$('[data-goto]').forEach(b => b.addEventListener('click', () => showView(b.dataset.goto)));
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-open-sheet]')) { e.preventDefault(); openSheetModal(); }
+    if (e.target.closest('[data-close-sheet]')) { e.preventDefault(); closeSheetModal(); }
+    const tpl = e.target.closest('[data-tpl]');
+    if (tpl) downloadTemplate(tpl.dataset.tpl);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && $('#sheetModal').classList.contains('on')) closeSheetModal();
+  });
+  $('#connectBtn').addEventListener('click', doConnect);
+  $('#disconnectBtn').addEventListener('click', () => { disconnect(); closeSheetModal(); });
+  $('#pasteBtn').addEventListener('click', applyPaste);
+  $('#sheetUrl').addEventListener('keydown', (e) => { if (e.key === 'Enter') doConnect(); });
+  $('#syncBtn').addEventListener('click', async () => {
+    if (state.data.source === 'sheet' && state.config && state.config.kind === 'sheet') {
+      toast('시트를 다시 읽는 중입니다...');
+      try {
+        const res = await connectSheet(state.config.url);
+        toast('최신 데이터로 갱신했습니다 · ' + res.log.filter(l => l.ok).length + '개 구간');
+      } catch (e) {
+        toast('갱신 실패: ' + String(e.message || e).slice(0, 60));
+      }
+    } else if (state.data.source === 'sheet') {
+      toast('붙여넣기로 연결된 화면입니다. 표를 다시 붙여넣어 주세요.');
+      openSheetModal();
+    } else {
+      toast('지금은 샘플 데이터입니다. 구글시트를 연결하면 실시간으로 읽습니다.');
+    }
+  });
+
+  // 매출 기간
+  $('#salesSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-days]');
+    if (!b) return;
+    state.salesDays = +b.dataset.days;
+    $$('#salesSeg button').forEach(x => x.classList.toggle('on', x === b));
+    renderSales();
+  });
+  // 예약 필터
+  $('#bkSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-status]');
+    if (!b) return;
+    state.bkStatus = b.dataset.status;
+    $$('#bkSeg button').forEach(x => x.classList.toggle('on', x === b));
+    renderBookings();
+  });
+  $('#bkSearch').addEventListener('input', (e) => { state.bkQuery = e.target.value; renderBookings(); });
+  // 리뷰 필터
+  $('#rvSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-rv]');
+    if (!b) return;
+    state.rvFilter = b.dataset.rv;
+    $$('#rvSeg button').forEach(x => x.classList.toggle('on', x === b));
+    renderReviews();
+  });
+
+  // 리사이즈 시 차트 다시 그리기
+  let rt = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => {
+      if (state.view === 'overview') renderOverviewChart(0);
+      if (state.view === 'sales') renderSales();
+    }, 180);
+  });
+}
+
+/* =========================================================
+   17. 시작
+   ========================================================= */
+function boot() {
+  bind();
+  renderAll();
+  // 저장된 연결 복원
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (e) { }
+  if (saved && saved.url) {
+    $('#sheetUrl').value = saved.url;
+    if (saved.target) $('#sheetTarget').value = saved.target;
+    if (saved.kind === 'sheet' || saved.kind === 'csv') {
+      connectSheet(saved.url, { target: saved.target }).catch(() => {
+        toast('저장된 시트 연결을 읽지 못해 샘플로 표시합니다.');
+      });
+    }
+  }
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();
+</script>
+</body>
+</html>
